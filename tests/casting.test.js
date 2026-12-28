@@ -1,48 +1,71 @@
-// Run with: node --test tests/casting.test.js
+// Run with: node --test tests/*.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickHero, drawEdition } from "../mods/fellowship/casting.js";
+import { existsSync } from "node:fs";
+import { pickHero, drawEdition, castPlayers, DISCIPLES, NAMES, EDITION_NAMES } from "../mods/pilgrims/casting.js";
 
-const CAST = ["gandalf", "aragorn", "frodo", "sam", "legolas", "gimli"];
-const FIRST = () => 0;
-const LAST = () => 0.999;
+const NEVER = () => 0.999; // no edition, last of the pool
+const player = (address, extra = {}) => ({ address, parent: null, claude: false, role: null, ...extra });
+const cast = (players, stored = {}, options = {}) => castPlayers(players, stored, {}, { random: NEVER, ...options });
 
-test("picks at random among the free characters", () => {
-  assert.equal(pickHero(CAST, [], FIRST), "gandalf");
-  assert.equal(pickHero(CAST, [], LAST), "gimli");
-  assert.equal(pickHero(CAST, ["gandalf", "frodo"], FIRST), "aragorn");
-  assert.equal(pickHero(CAST, ["gandalf", "frodo"], LAST), "gimli");
+test("never repeats a disciple while one is free", () => {
+  assert.equal(pickHero(DISCIPLES, DISCIPLES.slice(1)), DISCIPLES[0]);
+  assert.equal(pickHero(DISCIPLES, [...DISCIPLES, "wukong"], () => 0), "bajie");
 });
 
-test("never repeats while someone is free", () => {
-  for (let i = 0; i < 200; i++) {
-    const hero = pickHero(CAST, ["gandalf", "aragorn", "frodo", "sam", "legolas"]);
-    assert.equal(hero, "gimli");
+test("editions", () => {
+  const rolls = (...v) => () => v.shift();
+  assert.equal(drawEdition("wukong", rolls(0.009)), "macaque");
+  assert.equal(drawEdition("wukong", rolls(0.01, 0.099)), "rare");
+  assert.equal(drawEdition("bajie", rolls(0.1)), null);
+});
+
+test("Claude leads and the workers it starts are disciples", () => {
+  const { cast: c } = cast([player("t3", { claude: true }), player("mini/t14", { parent: "t3" }), player("t5", { parent: "t3", claude: true })]);
+  assert.equal(c.t3, "tangseng");
+  assert.ok(DISCIPLES.includes(c["mini/t14"]) && DISCIPLES.includes(c.t5));
+  assert.notEqual(c["mini/t14"], c.t5);
+});
+
+test("there is one manager: a second Claude is a disciple", () => {
+  const { cast: c } = cast([player("t1", { claude: true }), player("t2", { claude: true })]);
+  assert.deepEqual(Object.values(c).filter((h) => h === "tangseng").length, 1);
+});
+
+test("a lone worker is never the manager", () => {
+  assert.notEqual(cast([player("t1")]).cast.t1, "tangseng");
+});
+
+test("whoever has helpers is preferred, and promoted when there is no manager", () => {
+  const players = [player("t1", { claude: true }), player("t2"), player("t3", { parent: "t2" })];
+  assert.equal(cast(players).cast.t2, "tangseng");
+  assert.equal(cast(players.slice(1), { t2: "bajie", t3: "wukong" }).cast.t2, "tangseng");
+});
+
+test("everyone keeps their character, the closed ones give theirs back", () => {
+  const stored = { t1: "tangseng", t2: "nezha", t9: "wukong" };
+  const r = cast([player("t1", { claude: true }), player("t2", { parent: "t1" })], stored, { alive: new Set(["t1", "t2"]) });
+  assert.deepEqual(r.cast, { t1: "tangseng", t2: "nezha" });
+  assert.equal(cast([player("t1", { claude: true }), player("t2", { parent: "t1" })], r.cast).changed, false);
+});
+
+test("a label picks the character", () => {
+  assert.equal(cast([player("t1", { role: "bajie" })], { t1: "nezha" }).cast.t1, "bajie");
+  assert.ok(NAMES[cast([player("t1", { role: "nobody" })]).cast.t1]);
+});
+
+test("the Bull Demon King only comes at night", () => {
+  const all = Array.from({ length: 12 }, (_, i) => player(`t${i}`));
+  assert.ok(!Object.values(cast(all).cast).includes("niumowang"));
+  assert.ok(Object.values(cast(all, {}, { dark: true }).cast).includes("niumowang"));
+});
+
+test("every character and edition has its art in every state", () => {
+  const bases = [...Object.keys(NAMES), ...Object.entries(EDITION_NAMES).flatMap(([e, n]) => Object.keys(n).map((h) => `${h}-${e}`))];
+  for (const b of bases) {
+    for (const pose of ["", "-work", "-2", "-idle", "-idle-2", "-blocked", "-done"]) {
+      assert.ok(existsSync(new URL(`../mods/pilgrims/sprites/${b}${pose}.svg`, import.meta.url)), b + pose);
+    }
+    for (const pose of ["-blocked", "-done"]) assert.ok(existsSync(new URL(`../mods/pilgrims/banners/${b}${pose}.png`, import.meta.url)), b + pose);
   }
-});
-
-test("starts over when everyone is cast", () => {
-  assert.equal(pickHero(CAST, CAST, FIRST), "gandalf");
-  assert.equal(pickHero(CAST, CAST, LAST), "gimli");
-  assert.equal(pickHero(CAST, [...CAST, "gandalf"], FIRST), "aragorn");
-});
-
-test("fills a gap left by a closed agent before repeating", () => {
-  assert.equal(pickHero(CAST, [...CAST, "gandalf", "aragorn"].filter((h) => h !== "sam"), LAST), "sam");
-});
-
-// Each draw takes the next number in turn, so a test can script both rolls.
-const rolls = (...values) => () => values.shift();
-
-test("a rare edition comes up 10% of the time", () => {
-  assert.equal(drawEdition("frodo", rolls(0.099)), "rare");
-  assert.equal(drawEdition("frodo", rolls(0.1)), null);
-  assert.equal(drawEdition("frodo", rolls(0.5)), null);
-});
-
-test("only Gandalf can draw the sax edition, 1% of the time, before the rare roll", () => {
-  assert.equal(drawEdition("gandalf", rolls(0.009)), "sax");
-  assert.equal(drawEdition("gandalf", rolls(0.01, 0.099)), "rare");
-  assert.equal(drawEdition("gandalf", rolls(0.5, 0.5)), null);
-  assert.equal(drawEdition("aragorn", rolls(0.009)), "rare");
 });

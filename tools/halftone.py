@@ -1,12 +1,12 @@
 # The backdrop behind the terminals: a halftone glow, one per theme. A grid of round dots whose
-# size and color follow a soft light field rising from the bottom-right corner, an ember over
-# Mordor's dark and a field of gold and green over the Shire's parchment. The halftone look comes
+# size and color follow a soft light field rising from the bottom-right corner, the Flaming
+# Mountains at night and the Dunhuang sands by day. The halftone look comes
 # from realtonypark/herdr-factory.
 import math, os
 from PIL import Image, ImageDraw
 
 W, H, PITCH = 2400, 1400, 12
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backgrounds", "middle-earth")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backgrounds", "journey-west")
 # Dots smaller than this would vanish once the image is scaled down.
 MIN_RADIUS = 0.9
 # Lighter than this, a dot is left out.
@@ -14,13 +14,13 @@ CUTOFF = 0.04
 
 THEMES = {
     "dark": dict(
-        paper="#0f0b09",
-        ramp=[(0.00, "#1e120d"), (0.40, "#5a1c0c"), (0.70, "#a8360f"), (0.88, "#e0582a"), (1.00, "#ff9a52")],
+        paper="#0c0d17",
+        ramp=[(0.00, "#181930"), (0.40, "#3a2246"), (0.70, "#8a2f2c"), (0.88, "#c05626"), (1.00, "#d8923a")],
         small=0.10, large=0.44,
     ),
     "light": dict(
-        paper="#f4ecd8",
-        ramp=[(0.00, "#e9dec2"), (0.40, "#dcc89a"), (0.70, "#c9b070"), (0.88, "#a9a95e"), (1.00, "#7f9a52")],
+        paper="#f7eeda",
+        ramp=[(0.00, "#eee0c0"), (0.40, "#ecc998"), (0.70, "#e0a878"), (0.88, "#d08a6a"), (1.00, "#6aa49a")],
         small=0.08, large=0.40,
     ),
 }

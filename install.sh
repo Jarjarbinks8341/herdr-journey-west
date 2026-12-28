@@ -1,94 +1,64 @@
 #!/usr/bin/env bash
-# Installs the Middle-earth layout into a Herdr desktop home and switches to it.
-# Anything it would replace is first moved to backups/middle-earth-<time>/.
+# Installs the Journey to the West layout into a Herdr desktop home and switches to it.
+# Anything it would replace is first moved to backups/journey-west-<time>/.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HERDR_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
-STAMP="$(date +%Y%m%d-%H%M%S)"
+LAYOUT="journey-west"
 # Outside mods/ and layouts/: a backed-up mod folder left in mods/ would load as a mod of its own.
-BACKUP="$HERDR_HOME/backups/middle-earth-$STAMP"
-LAYOUT="middle-earth"
-MODS=(fellowship fellowship-toast fellowship-status realms)
-THEMES=(shire mordor)
+BACKUP="$HERDR_HOME/backups/$LAYOUT-$(date +%Y%m%d-%H%M%S)"
+MODS=(pilgrims pilgrims-toast pilgrims-status west-realms)
 
 fail() { echo "install.sh: $*" >&2; exit 1; }
-
-command -v python3 >/dev/null || fail "python3 is needed to merge settings.json and programs.json."
+command -v python3 >/dev/null || fail "python3 is needed."
 [ -d "$HERDR_HOME" ] || fail "no Herdr home at $HERDR_HOME. Open Herdr once, or set HERDR_APP_HOME."
 
-# $1: a path relative to the Herdr home.
-keep_aside() {
-  if [ -e "$HERDR_HOME/$1" ]; then
-    mkdir -p "$(dirname "$BACKUP/$1")"
-    mv "$HERDR_HOME/$1" "$BACKUP/$1"
-    echo "  moved the old $1 to backups/middle-earth-$STAMP/"
+# $1: source in the repo, $2: destination, relative to the Herdr home.
+put() {
+  if [ -e "$HERDR_HOME/$2" ]; then
+    mkdir -p "$(dirname "$BACKUP/$2")"
+    mv "$HERDR_HOME/$2" "$BACKUP/$2"
   fi
+  mkdir -p "$(dirname "$HERDR_HOME/$2")"
+  cp -R "$REPO/$1" "$HERDR_HOME/$2"
 }
 
 echo "Installing into $HERDR_HOME"
-mkdir -p "$HERDR_HOME/layouts" "$HERDR_HOME/themes" "$HERDR_HOME/mods" "$HERDR_HOME/backgrounds"
+for mod in "${MODS[@]}"; do put "mods/$mod" "mods/$mod"; done
+for theme in west-day west-night; do put "themes/$theme.json" "themes/$theme.json"; done
+put "backgrounds/$LAYOUT" "backgrounds/$LAYOUT"
+put "layouts/$LAYOUT.json" "layouts/$LAYOUT.json"
+put "layouts/$LAYOUT.png" "layouts/$LAYOUT.png"
 
-for mod in "${MODS[@]}"; do
-  keep_aside "mods/$mod"
-  cp -R "$REPO/mods/$mod" "$HERDR_HOME/mods/$mod"
-done
-for theme in "${THEMES[@]}"; do
-  keep_aside "themes/$theme.json"
-  cp "$REPO/themes/$theme.json" "$HERDR_HOME/themes/"
-done
-keep_aside "backgrounds/$LAYOUT"
-cp -R "$REPO/backgrounds/$LAYOUT" "$HERDR_HOME/backgrounds/$LAYOUT"
-for file in "$LAYOUT.json" "$LAYOUT.png"; do
-  keep_aside "layouts/$file"
-  cp "$REPO/layouts/$file" "$HERDR_HOME/layouts/"
-done
+# Keep the skillshare panel for those who have it.
+if [ -d "$HERDR_HOME/mods/skillshare" ]; then
+  python3 - "$HERDR_HOME/layouts/$LAYOUT.json" <<'PY'
+import json, sys
 
-# Sounds and program icons live in the person's own files, not the layout, so they are merged in.
-merge_json() {
-  local target="$HERDR_HOME/$1" snippet="$REPO/$2"
-  if [ -e "$target" ]; then mkdir -p "$BACKUP" && cp "$target" "$BACKUP/$1"; fi
-  python3 - "$target" "$snippet" <<'PY'
-import json, os, sys
-
-target, snippet = sys.argv[1], sys.argv[2]
-
-def merge(base, extra):
-    for key, value in extra.items():
-        if isinstance(value, dict) and isinstance(base.get(key), dict):
-            merge(base[key], value)
-        else:
-            base[key] = value
-    return base
-
-try:
-    current = json.load(open(target)) if os.path.exists(target) else {}
-except json.JSONDecodeError as e:
-    sys.exit(f"install.sh: {target} is not valid JSON ({e}); fix it and run again.")
-with open(target, "w") as f:
-    json.dump(merge(current, json.load(open(snippet))), f, indent=2)
-    f.write("\n")
+path = sys.argv[1]
+layout = json.load(open(path))
+work = next(c for c in layout["children"] if c["id"] == "work")
+tabs = work["children"][0]
+size = tabs.pop("size")
+tabs["size"] = {"weight": 1}
+work["children"][0] = {"id": "tabs-row", "type": "row", "size": size, "resizable": False, "children": [
+    tabs, {"id": "skillshare-toggle", "type": "block", "size": {"px": 118},
+           "content": {"mod": "skillshare", "props": {"role": "toggle"}}}]}
+body = next(c for c in work["children"] if c["id"] == "work-body")
+body["children"].append({"id": "skillshare-panel", "type": "column", "size": {"px": 400}, "min": 380, "max": 720,
+                         "hidden": True, "children": [{"id": "skillshare", "type": "block", "content": {"mod": "skillshare"}}]})
+json.dump(layout, open(path, "w"), indent=2, ensure_ascii=False)
 PY
-  echo "  merged $2 into $1"
-}
-merge_json settings.json settings.snippet.json
-merge_json programs.json programs.json
+  echo "  added your skillshare panel"
+fi
 
 if command -v herdr-app >/dev/null; then
   for mod in "${MODS[@]}"; do
     (cd "$HERDR_HOME" && herdr-app check "mods/$mod") || fail "mods/$mod did not load; see the message above."
   done
   herdr-app do layout.switch "{\"name\":\"$LAYOUT\"}" >/dev/null \
-    || echo "Herdr isn't running: pick Middle-earth with ctrl-shift-l when it opens."
+    || echo "Herdr isn't running: pick journey-west with ctrl-shift-l when it opens."
 fi
-
-if [ "$(uname)" = "Darwin" ] && ! command -v terminal-notifier >/dev/null; then
-  cat <<'TXT'
-
-Optional: system banners with the character's sprite when Herdr is in the background.
-  brew install terminal-notifier
-  open "$(brew --prefix terminal-notifier)/terminal-notifier.app"   # allow notifications once
-TXT
-fi
-
+[ ! -d "$BACKUP" ] || echo "The files it replaced are in $BACKUP"
 echo "Done. ctrl-shift-l switches layouts."

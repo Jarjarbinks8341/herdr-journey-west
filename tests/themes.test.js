@@ -6,8 +6,8 @@ import { inflateSync } from "node:zlib";
 
 const ROOT = new URL("../", import.meta.url);
 const json = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
-const THEMES = { light: json("themes/shire.json"), dark: json("themes/mordor.json") };
-const LAYOUT = json("layouts/middle-earth.json");
+const THEMES = { light: json("themes/west-day.json"), dark: json("themes/west-night.json") };
+const LAYOUT = json("layouts/journey-west.json");
 const SURFACES = ["chrome", "canvas", "popover", "selected"];
 const TEXT = 4.5; // WCAG AA, body text
 const SECONDARY = 3; // WCAG AA, large text and non-text UI: dim labels, accents
@@ -75,7 +75,7 @@ for (const [appearance, t] of Object.entries(THEMES)) {
     const opacity = LAYOUT.terminal_opacity;
     const bg = rgb(t.background);
     const fg = rgb(t.foreground);
-    const path = `backgrounds/middle-earth/${appearance}.png`;
+    const path = `backgrounds/journey-west/${appearance}.png`;
     const { width, height, list } = pixels(path);
     assert.deepEqual([width, height], BACKDROP_SIZE, path);
     const seen = new Map();
