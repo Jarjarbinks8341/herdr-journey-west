@@ -190,10 +190,30 @@
   ],
   "toast": "pilgrims-toast",
   "options": {
+    "language": {
+      "kind": "choice",
+      "label": "Language · 语言",
+      "description": "Names, status words and toasts. 角色名、状态文案和通知的语言。",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "System · 跟随系统"
+        },
+        {
+          "value": "zh",
+          "label": "中文"
+        },
+        {
+          "value": "en",
+          "label": "English"
+        }
+      ]
+    },
     "usage": {
       "kind": "switch",
-      "label": "模型用量",
-      "description": "在状态栏显示 Claude、Codex、Gemini 的额度。",
+      "label": "Model usage · 模型用量",
+      "description": "Show Claude, Codex and Gemini limits in the status bar. 在状态栏显示额度。",
       "default": true
     }
   },

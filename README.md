@@ -1,74 +1,78 @@
-<p align="center"><img src="docs/cast.png" alt="唐僧、悟空、八戒、沙僧、哪吒、二郎神、牛魔王、白龙马的像素头像" width="900"></p>
+<p align="center"><img src="docs/cast.png" alt="Pixel sprites of Tang Sanzang, Sun Wukong, Zhu Bajie, Sha Wujing, Nezha, Erlang Shen, the Bull Demon King and the White Dragon Horse" width="900"></p>
 
-# 西游记 · Journey to the West for Herdr
+# Journey to the West for Herdr · 西游记
 
-[Herdr](https://herdr.dev) 桌面版的西游记布局：你的主 agent 是唐僧，它派出去的 worker 是徒弟。
-改编自 joaovitorwoliveira 的 [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth)（MIT）。
+English | [中文](README.zh.md)
 
-*A Journey to the West layout for Herdr: your lead agent is Tang Sanzang, the workers it starts are his disciples. Adapted from Middle-earth for Herdr. The interface text is in Chinese.*
+A Journey to the West layout for the [Herdr](https://herdr.dev) desktop app: your lead agent is Tang Sanzang, and the workers it starts are his disciples. Adapted from [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth) by joaovitorwoliveira (MIT).
 
-![深色：夜里的火焰山](preview.png)
+![The Flaming Mountains by night](preview.png)
 
-![浅色：敦煌](docs/day.png)
+![Dunhuang by day, in Chinese](docs/day-zh.png)
 
-## 角色
+## The cast
 
-- **师父：唐僧。** 同时只有一位。优先给手下有 worker 的 agent，其次给没有上级的 Claude。
-- **徒弟：悟空、八戒、沙僧、白龙马、哪吒、二郎神。** 随机分配，全部上场之前不重复。
-- **牛魔王** 只在深色模式下出现。
-- 由师父派出的 worker 会带着头像挂在师父下面；在别的机器上的会标出机器名。
+- **The master: Tang Sanzang.** One at a time. An agent with workers of its own comes first, then a Claude that nobody started.
+- **The disciples: Sun Wukong, Zhu Bajie, Sha Wujing, the White Dragon Horse, Nezha and Erlang Shen.** Drawn at random; nobody repeats while someone is free.
+- **The Bull Demon King** only joins in dark mode.
+- Workers hang under the agent that started them, sprite and all, with the machine's name when they run on another one.
 
-想指定角色，给终端加标签：
+To pick a character yourself, label the terminal:
 
 ```sh
-hc run --bg --label west.role=nezha agy     # 启动时指定
-hc label t7 west.role=bajie                 # 之后再改
+hc run --bg --label west.role=nezha agy     # when starting it
+hc label t7 west.role=bajie                 # or later
 ```
 
-可用的名字：`tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang`。
+Names: `tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang`.
 
-| 状态 | 徒弟 | 唐僧 |
+| State | Disciples | Tang Sanzang |
 |---|---|---|
-| 工作中 | 取经路上 → 翻山越岭（10 分钟）→ 深入妖洞（30 分钟）→ 九九八十一难（1 小时） | 调度徒弟 |
-| 空闲 | 打坐歇息 | 诵经打坐 |
-| 完成 | 取回真经 | 功德圆满 |
-| 等你回复 | 求佛祖示下 | 求佛祖示下 |
+| Working | On the road → Over the mountains (10 min) → In the demon's cave (30 min) → 81 Tribulations (1 h) | Directing |
+| Idle | Meditating | Chanting |
+| Done | Scripture won | Enlightened |
+| Needs you | Asks the Buddha | Asks the Buddha |
 
-## 成佛版
+The Buddha is you.
 
-<p align="center"><img src="docs/rare.png" alt="金色佛光版头像" width="900"></p>
+## Enlightened editions
 
-每个新 agent 有 10% 的机会抽到成佛版，比如斗战胜佛、净坛使者。悟空另有 1% 的机会其实是**六耳猕猴**。
+<p align="center"><img src="docs/rare.png" alt="The sprites in gold with a halo" width="900"></p>
 
-## 其他
+Every new agent has a 10% chance of its enlightened edition, such as the Victorious Fighting Buddha. Sun Wukong has a 1% chance of really being the **Six-Eared Macaque**.
 
-- **空间徽章：** 花果山、天宫、龙宫、五行山、火焰山、盘丝洞、灵山。
-- **主题：** 浅色是敦煌，深色是夜里的火焰山。
-- **状态栏：** 各状态的人数，以及 Claude、Codex、Gemini 的额度（可在 Settings > Look 关闭）。
+## Also
 
-## 安装
+- **Language:** English or Chinese. It follows your system; change it under Language in Settings > Look.
+- **Space emblems:** Flower Fruit Mountain, the Heavenly Palace, the Dragon Palace, Five Elements Mountain, the Flaming Mountains, the Silken Web Cave and Vulture Peak.
+- **Toasts:** each character reports in its own words. "Sun Wukong: Old Sun is back!"
+- **Status bar:** agents by state, plus your Claude, Codex and Gemini limits (switch it off in Settings > Look).
 
-也可以让你的 agent 从 https://herdr.dev/layouts/Jarjarbinks8341/herdr-journey-west 添加，或者自己安装：
+## Install
 
-在 macOS、Herdr 0.1.21 和 0.1.23 上测试过。需要 `bash` 和 `python3`。
+Ask your agent to add https://herdr.dev/layouts/Jarjarbinks8341/herdr-journey-west, or run it yourself. Tested on macOS with Herdr 0.1.21 and 0.1.23; needs `bash` and `python3`.
 
 ```sh
+git clone https://github.com/Jarjarbinks8341/herdr-journey-west
+cd herdr-journey-west
 ./install.sh
 ```
 
-被替换的文件会移到 `~/.config/herdr-app/backups/`。如果装了 skillshare 面板，会自动保留。`ctrl-shift-l` 切换布局。
+Anything it replaces moves to `~/.config/herdr-app/backups/`. A skillshare panel is kept if you have one. `ctrl-shift-l` switches layouts.
 
-## 修改头像
+## Make it yours
 
-头像都是 `tools/sprites.py` 里的 24x24 字符网格，由代码生成，没有使用网上的图片。
+The words are in `mods/pilgrims/words.js`. After a change, copy it over the ones in `mods/pilgrims-toast/` and `mods/pilgrims-status/`: mods can't import each other's files.
+
+The sprites are 24x24 character grids in `tools/sprites.py`, all drawn in code.
 
 ```sh
-python3 tools/sprites.py sheet.png   # 重新生成，并输出一张总览图（需要 Pillow）
-python3 tools/cast.py                # README 和布局预览图
-python3 tools/halftone.py            # 背景图
+python3 tools/sprites.py sheet.png   # redraw, with a contact sheet (needs Pillow)
+python3 tools/cast.py                # the strips above
+python3 tools/halftone.py            # the backdrops
 node --test tests/*.test.js
 ```
 
-## 许可证
+## License
 
-MIT，见 [LICENSE](LICENSE)。
+MIT, see [LICENSE](LICENSE).

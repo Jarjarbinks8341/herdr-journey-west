@@ -1,0 +1,77 @@
+<p align="center"><img src="docs/cast.png" alt="唐僧、悟空、八戒、沙僧、哪吒、二郎神、牛魔王、白龙马的像素头像" width="900"></p>
+
+# 西游记 · Journey to the West for Herdr
+
+[English](README.md) | 中文
+
+[Herdr](https://herdr.dev) 桌面版的西游记布局：你的主 agent 是唐僧，它派出去的 worker 是徒弟。
+改编自 joaovitorwoliveira 的 [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth)（MIT）。
+
+![深色：夜里的火焰山](docs/night-zh.png)
+
+![浅色：敦煌](docs/day-zh.png)
+
+## 角色
+
+- **师父：唐僧。** 同时只有一位。优先给手下有 worker 的 agent，其次给没有上级的 Claude。
+- **徒弟：悟空、八戒、沙僧、白龙马、哪吒、二郎神。** 随机分配，全部上场之前不重复。
+- **牛魔王** 只在深色模式下出现。
+- 由师父派出的 worker 会带着头像挂在师父下面；在别的机器上的会标出机器名。
+
+想指定角色，给终端加标签：
+
+```sh
+hc run --bg --label west.role=nezha agy     # 启动时指定
+hc label t7 west.role=bajie                 # 之后再改
+```
+
+可用的名字：`tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang`。
+
+| 状态 | 徒弟 | 唐僧 |
+|---|---|---|
+| 工作中 | 取经路上 → 翻山越岭（10 分钟）→ 深入妖洞（30 分钟）→ 九九八十一难（1 小时） | 调度徒弟 |
+| 空闲 | 打坐歇息 | 诵经打坐 |
+| 完成 | 取回真经 | 功德圆满 |
+| 等你回复 | 求佛祖示下 | 求佛祖示下 |
+
+## 成佛版
+
+<p align="center"><img src="docs/rare.png" alt="金色佛光版头像" width="900"></p>
+
+每个新 agent 有 10% 的机会抽到成佛版，比如斗战胜佛、净坛使者。悟空另有 1% 的机会其实是**六耳猕猴**。
+
+## 其他
+
+- **语言：** 中文或英文，默认跟随系统，在 Settings > Look 的 Language 里切换。英文界面里，状态单独占一行。
+- **空间徽章：** 花果山、天宫、龙宫、五行山、火焰山、盘丝洞、灵山。
+- **主题：** 浅色是敦煌，深色是夜里的火焰山。
+- **状态栏：** 各状态的人数，以及 Claude、Codex、Gemini 的额度（可在 Settings > Look 关闭）。
+
+## 安装
+
+也可以让你的 agent 从 https://herdr.dev/layouts/Jarjarbinks8341/herdr-journey-west 添加，或者自己安装：
+
+在 macOS、Herdr 0.1.21 和 0.1.23 上测试过。需要 `bash` 和 `python3`。
+
+```sh
+./install.sh
+```
+
+被替换的文件会移到 `~/.config/herdr-app/backups/`。如果装了 skillshare 面板，会自动保留。`ctrl-shift-l` 切换布局。
+
+## 修改头像
+
+界面文字都在 `mods/pilgrims/words.js`。改完后把它复制到 `mods/pilgrims-toast/` 和 `mods/pilgrims-status/`，因为 mod 之间不能互相引用文件。
+
+头像都是 `tools/sprites.py` 里的 24x24 字符网格，由代码生成，没有使用网上的图片。
+
+```sh
+python3 tools/sprites.py sheet.png   # 重新生成，并输出一张总览图（需要 Pillow）
+python3 tools/cast.py                # README 和布局预览图
+python3 tools/halftone.py            # 背景图
+node --test tests/*.test.js
+```
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。

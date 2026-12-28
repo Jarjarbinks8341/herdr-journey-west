@@ -2,9 +2,26 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, settings, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, hc, checking } from "herdr";
+import { agents, settings, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, hc, exec, checking, layoutOptions } from "herdr";
 import { parseContext, parseModel } from "./agent-stats.js";
-import { castPlayers, MANAGER, NAMES, ROLE_LABEL } from "./casting.js";
+import { castPlayers, MANAGER, ROLE_LABEL } from "./casting.js";
+import { displayName, parseLanguage, wordsFor, LANGUAGE_OPTION, SYSTEM_LANGUAGE_KEY } from "./words.js";
+
+const words = () => wordsFor(layoutOptions()[LANGUAGE_OPTION], shared(SYSTEM_LANGUAGE_KEY));
+
+// Herdr doesn't tell mods the system's language, so ask the system. Unknown keeps the last answer.
+async function readSystemLanguage() {
+  const [command, args] = window()?.platform === "macos"
+    ? ["defaults", ["read", "-g", "AppleLanguages"]]
+    : ["sh", ["-c", 'echo "${LC_ALL:-${LC_MESSAGES:-$LANG}}"']];
+  try {
+    const { code, stdout } = await exec(command, args);
+    const language = code === 0 ? parseLanguage(stdout) : null;
+    if (language && language !== shared(SYSTEM_LANGUAGE_KEY)) setShared(SYSTEM_LANGUAGE_KEY, language);
+  } catch (e) {
+    console.warn(`pilgrims: can't read the system's language: ${e}`);
+  }
+}
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -61,12 +78,11 @@ const kidStatus = (k, listed) => {
 // A program that reports a status, not a plain command someone's agent runs.
 const isAgent = (x) => Boolean(x.program?.agent || x.status);
 const SORTS = [
-  { id: "priority", label: "按轻重缓急", icon: "clock" },
-  { id: "grouped", label: "按空间分组", icon: "layers" },
+  { id: "priority", icon: "clock" },
+  { id: "grouped", icon: "layers" },
 ];
 const sortOf = () => SORTS.find((s) => s.id === shared("agents.sort")) ?? SORTS[0];
-const SECTION = { 4: "等你定夺", 3: "已完成", 2: "进行中", 1: "空闲" };
-const SECTION_STATUS = { 4: "blocked", 3: "done", 2: "working" };
+const SECTION = { 4: "blocked", 3: "done", 2: "working", 1: "idle" };
 
 function duration(ms) {
   const m = Math.floor(ms / 60000);
@@ -84,23 +100,23 @@ function icon(p, size, color) {
 
 const STILL_STATES = new Set(["idle", "blocked", "done"]);
 const CAST_KEY = "pilgrims.cast";
-// Terminal address to the edition it drew, { name, sprite }; the toast mod reads both.
+// Terminal address to the edition it drew, { sprite }; the toast mod reads both.
 const RARE_KEY = "pilgrims.rare";
 const SPRITE_SIZE = 36;
 const RAIL_SPRITE_SIZE = 28;
 const HELPER_SPRITE_SIZE = 28;
-const MOOD = { working: "取经路上", idle: "打坐歇息", done: "取回真经", blocked: "求佛祖示下" };
-const MANAGER_MOOD = { working: "调度徒弟", idle: "诵经打坐", done: "功德圆满", blocked: "求佛祖示下" };
 const MINUTE = 60000;
 // Longest first: the first stage the agent has worked past names its mood.
 const ROAD_STAGES = [
-  { after: 60 * MINUTE, mood: "九九八十一难" },
-  { after: 30 * MINUTE, mood: "深入妖洞" },
-  { after: 10 * MINUTE, mood: "翻山越岭" },
+  { after: 60 * MINUTE, stage: 2 },
+  { after: 30 * MINUTE, stage: 1 },
+  { after: 10 * MINUTE, stage: 0 },
 ];
 const moodOf = (hero, status, workingFor) => {
-  if (hero === MANAGER) return MANAGER_MOOD[status] ?? "";
-  return status === "working" ? (ROAD_STAGES.find((s) => workingFor >= s.after)?.mood ?? MOOD.working) : (MOOD[status] ?? "");
+  const { mood, masterMood, road } = words();
+  if (hero === MANAGER) return masterMood[status] ?? "";
+  const stage = status === "working" ? ROAD_STAGES.find((s) => workingFor >= s.after)?.stage : undefined;
+  return road[stage] ?? mood[status] ?? "";
 };
 const STATS_PERIOD = 15000;
 const CTX_WARN = 50;
@@ -172,6 +188,7 @@ export default class Agents extends View {
     // Each agent's model and context use, read off its screen: { model, ctx }.
     this.stats = {};
     if (checking()) return;
+    readSystemLanguage();
     cx.timer.every(STATS_PERIOD, (cx) => this.readStats(cx));
     this.readStats(cx);
   }
@@ -258,7 +275,7 @@ export default class Agents extends View {
       .p(5)
       .bg(t.popover)
       .text_size(12.8)
-      .child(div().px(8).pt(4).pb(6).text_size(11).text_color(t.dim).child("排序"))
+      .child(div().px(8).pt(4).pb(6).text_size(11).text_color(t.dim).child(words().sort))
       .children(SORTS.map((s) => h_flex()
         .id(`sort-${s.id}`)
         .h(31)
@@ -273,7 +290,7 @@ export default class Agents extends View {
           closeOverlay(props().overlay);
         })
         .child(svg(`mods/workspace-chrome/${s.icon}.svg`).size(14).flex_none().text_color(t.muted))
-        .child(div().flex_1().child(s.label))
+        .child(div().flex_1().child(words().sorts[s.id]))
         .when(s.id === on, (el) => el.child(svg("mods/workspace-chrome/check.svg").size(14).flex_none().text_color(t.foreground)))));
   }
 
@@ -319,7 +336,7 @@ export default class Agents extends View {
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
-      .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(hero ? `${edition?.name ?? NAMES[hero]} · ${task}` : task))
+      .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(hero ? `${displayName(words(), hero, edition)} · ${task}` : task))
       .when(Boolean(machine), el => el.child(div().flex_none().mr(6).text_size(10).text_color(t.dim).child(machine)))
       .child(this.status(t, { status: st }, compact));
   }
@@ -329,7 +346,7 @@ export default class Agents extends View {
     const color = t[a.status] ?? t.dim;
     if (a.status === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).mx(1).flex_none().text_color(t.working).spin(900);
     if (a.status === "blocked" && compact) return div().size(14).flex_none().rounded(4).bg(t.blocked + "26").text_size(10.5).font_bold().text_color(t.blocked).flex().items_center().justify_center().child("!");
-    if (a.status === "blocked") return div().flex_none().px(6).h(18).rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).flex().items_center().child("等你定夺");
+    if (a.status === "blocked") return div().flex_none().px(6).h(18).rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).flex().items_center().child(words().section.blocked);
     // Idle: a ring; done: a dot.
     if (a.status === "idle") return div().size(7).mx(3).flex_none().rounded(4).border(1.5).border_color(t.idle ?? t.dim);
     return div().size(7).mx(3).flex_none().rounded(4).bg(a.status === "done" ? color : t.dim + "00");
@@ -434,7 +451,7 @@ export default class Agents extends View {
           .gap(4)
           .when(a.focused, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
-          .when(Boolean(hero), (el) => el.tooltip(edition?.name ?? NAMES[hero] ?? ""))
+          .when(Boolean(hero), (el) => el.tooltip(displayName(words(), hero, edition)))
           .on_click(() => run("pane.focus", { pane: a.pane }))
           .child(h_flex().flex_1().min_w(0).justify_end().child(hero ? heroSprite(edition?.sprite ?? hero, a.status, RAIL_SPRITE_SIZE) : pic))
           .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a, true)));
@@ -450,7 +467,7 @@ export default class Agents extends View {
         .text_color(t.dim)
         .cursor_pointer()
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
-        .tooltip(isPinned ? "取消置顶" : "置顶")
+        .tooltip(isPinned ? words().unpin : words().pin)
         .on_click((_e, cx) => {
           cx.stop_propagation();
           run("terminal.pin", { terminal: a.address, pinned: !isPinned });
@@ -468,7 +485,11 @@ export default class Agents extends View {
       const hasCtx = stat?.ctx != null;
       const place = full ? name : null;
       const session = full ? more : name;
-      const lineCount = [hero, stat?.model, place, session, hasCtx].filter(Boolean).length;
+      const mood = !hero ? [] : [
+        ...(hero === MANAGER ? [div().flex_none().px(5).rounded(4).bg(t.accent + "26").text_size(10).font_semibold().text_color(t.accent).child(words().master)] : []),
+        div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(moodOf(hero, a.status, when ? now - when : 0)),
+      ];
+      const lineCount = [hero, hero && words().moodBelow, stat?.model, place, session, hasCtx].filter(Boolean).length;
       return h_flex()
         .id(`ag-${a.address}`)
         .px(8)
@@ -497,9 +518,9 @@ export default class Agents extends View {
           })).child(sprite)))
         .child(v_flex().flex_1().min_w(0).gap(1)
           .when(Boolean(hero), el => el.child(h_flex().min_w(0).gap(6).items_center()
-            .child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(edition?.name ?? NAMES[hero] ?? ""))
-            .when(hero === MANAGER, el => el.child(div().flex_none().px(5).rounded(4).bg(t.accent + "26").text_size(10).font_semibold().text_color(t.accent).child("师父")))
-            .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(moodOf(hero, a.status, when ? now - when : 0)))))
+            .child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(displayName(words(), hero, edition)))
+            .when(!words().moodBelow, el => el.children(mood))))
+          .when(Boolean(hero) && words().moodBelow, el => el.child(h_flex().min_w(0).gap(6).items_center().children(mood)))
           .child(v_flex().min_w(0).gap(1).text_size(hero ? 11.5 : 13)
             .when(Boolean(stat?.model), el => el.child(div().min_w(0).truncate().text_color(idle || hero ? t.muted : t.foreground).child(stat.model)))
             .when(Boolean(place), el => el.child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(place)))
@@ -514,12 +535,12 @@ export default class Agents extends View {
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
     // space are next to each other in agents(), so neighbours make a group.
-    const groups = pinned.length ? [{ id: "pinned", label: "置顶", status: null, members: pinned }] : [];
+    const groups = pinned.length ? [{ id: "pinned", label: words().pinned, status: null, members: pinned }] : [];
     for (const a of rest) {
       const r = rankOf(a) || RANK.idle;
       const id = byPriority ? `sec-${r}` : `sp-${a.space}`;
       if (groups.at(-1)?.id === id) groups.at(-1).members.push(a);
-      else groups.push({ id, label: byPriority ? SECTION[r] : a.space_name || "", status: byPriority ? SECTION_STATUS[r] : null, members: [a] });
+      else groups.push({ id, label: byPriority ? words().section[SECTION[r]] : a.space_name || "", status: byPriority && r > 1 ? SECTION[r] : null, members: [a] });
     }
 
     // A group's header; it folds the group. Folded, it says how many and the most urgent state.
@@ -570,7 +591,7 @@ export default class Agents extends View {
             .flex_none()
             .items_center()
             .justify_between()
-            .child(div().text_size(11.5).font_medium().text_color(t.dim).child("取经队伍"))
+            .child(div().text_size(11.5).font_medium().text_color(t.dim).child(words().agents))
             .child(
               div()
                 .id("ag-sort")
@@ -578,13 +599,13 @@ export default class Agents extends View {
                 .text_color(t.dim)
                 .hover((s) => s.text_color(t.foreground))
                 .on_click(() => openOverlay({ mod: "pilgrims", kind: "popup", width: 200, height: 140, props: { sortMenu: true } }))
-                .tooltip(`排序：${sort.label}`)
+                .tooltip(words().sortBy(words().sorts[sort.id]))
                 .child(svg(`mods/workspace-chrome/${sort.icon}.svg`).size(14)),
             ),
         ),
       )
       .when(list.length === 0 && !collapsed, (el) =>
-        el.child(div().px(12).text_size(12).text_color(t.dim).child("还没有人上路。agent 报告状态后会出现在这里。")),
+        el.child(div().px(12).text_size(12).text_color(t.dim).child(words().noAgents)),
       )
       .child(v_flex().id("ag-list").flex_1().min_h(0).px(collapsed ? 0 : 8).overflow_y_scrollbar().mode("always").children(rows))
       .when(collapsed, (el) =>

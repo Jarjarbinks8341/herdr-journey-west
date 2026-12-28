@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { pickHero, drawEdition, castPlayers, DISCIPLES, NAMES, EDITION_NAMES } from "../mods/pilgrims/casting.js";
+import { pickHero, drawEdition, castPlayers, DISCIPLES, HEROES } from "../mods/pilgrims/casting.js";
 
 const NEVER = () => 0.999; // no edition, last of the pool
 const player = (address, extra = {}) => ({ address, parent: null, claude: false, role: null, ...extra });
@@ -51,7 +51,7 @@ test("everyone keeps their character, the closed ones give theirs back", () => {
 
 test("a label picks the character", () => {
   assert.equal(cast([player("t1", { role: "bajie" })], { t1: "nezha" }).cast.t1, "bajie");
-  assert.ok(NAMES[cast([player("t1", { role: "nobody" })]).cast.t1]);
+  assert.ok(HEROES.includes(cast([player("t1", { role: "nobody" })]).cast.t1));
 });
 
 test("the Bull Demon King only comes at night", () => {
@@ -61,7 +61,7 @@ test("the Bull Demon King only comes at night", () => {
 });
 
 test("every character and edition has its art in every state", () => {
-  const bases = [...Object.keys(NAMES), ...Object.entries(EDITION_NAMES).flatMap(([e, n]) => Object.keys(n).map((h) => `${h}-${e}`))];
+  const bases = [...HEROES, ...HEROES.map((h) => `${h}-rare`), "wukong-macaque"];
   for (const b of bases) {
     for (const pose of ["", "-work", "-2", "-idle", "-idle-2", "-blocked", "-done"]) {
       assert.ok(existsSync(new URL(`../mods/pilgrims/sprites/${b}${pose}.svg`, import.meta.url)), b + pose);

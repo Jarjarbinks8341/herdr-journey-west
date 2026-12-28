@@ -4,31 +4,18 @@
 
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, closeOverlay, run, theme, shared, exec, window, appHome, checking } from "herdr";
+import { props, closeOverlay, run, theme, shared, exec, window, appHome, checking, layoutOptions } from "herdr";
+import { displayName, wordsFor, LANGUAGE_OPTION, SYSTEM_LANGUAGE_KEY } from "./words.js";
 
 // Written by the pilgrims mod: terminal address to character.
 const CAST_KEY = "pilgrims.cast";
-// Also written by the pilgrims mod: terminal address to the edition it drew, { name, sprite }.
+// Also written by the pilgrims mod: terminal address to the edition it drew, { sprite }.
 const RARE_KEY = "pilgrims.rare";
 const HERO_ICON_SIZE = 28;
 // Herdr's own agent toasts read "<program> finished" or "<program> needs you".
 const AGENT_TOAST = /^(.+) (finished|needs you)$/;
 const POSE = { finished: "done", "needs you": "blocked" };
-const NAMES = {
-  tangseng: "唐僧", wukong: "悟空", bajie: "八戒", wujing: "沙僧",
-  bailongma: "白龙马", nezha: "哪吒", erlang: "二郎神", niumowang: "牛魔王",
-};
-// {name} is the display name, so an edition reuses its hero's lines.
-const LINES = {
-  tangseng: { done: "{name}：善哉善哉，功德圆满", blocked: "{name}：弟子愚钝，请佛祖示下" },
-  wukong: { done: "{name}：俺老孙回来也！", blocked: "{name}：快说，这妖怪打不打？" },
-  bajie: { done: "{name}：活干完了，可以开饭了吧？", blocked: "{name}：要不……咱们先散伙？" },
-  wujing: { done: "{name}：大师兄，经书都挑回来了", blocked: "{name}：师父被抓走了，你快拿个主意" },
-  bailongma: { done: "{name} 驮着经书回来了", blocked: "{name} 停在岔路口，等你指路" },
-  nezha: { done: "{name}：小爷我搞定了！", blocked: "{name}：我命由我，但这一步得问你" },
-  erlang: { done: "{name}：天眼看过，没有破绽", blocked: "{name}：听调不听宣，这次等你发话" },
-  niumowang: { done: "{name}：俺老牛办妥了", blocked: "{name}：芭蕉扇借不借？你说了算" },
-};
+const words = () => wordsFor(layoutOptions()[LANGUAGE_OPTION], shared(SYSTEM_LANGUAGE_KEY));
 
 
 // Title and body go in as arguments, never into the script text, so quotes in them stay inert.
@@ -75,10 +62,10 @@ function heroOf(p) {
   if (!event || !hero) return null;
   const pose = POSE[event[2]];
   const edition = shared(RARE_KEY)?.[terminal];
-  const name = edition?.name ?? NAMES[hero] ?? hero;
+  const name = displayName(words(), hero, edition);
   const sprite = `${edition?.sprite ?? hero}-${pose}`;
   return {
-    title: (LINES[hero]?.[pose] ?? "{name}").replace("{name}", name),
+    title: (words().lines[hero]?.[pose] ?? "{name}").replace("{name}", name),
     body: p.body ? `${event[1]} · ${p.body}` : event[1],
     icon: `mods/pilgrims/sprites/${sprite}.svg`,
     banner: `mods/pilgrims/banners/${sprite}.png`,

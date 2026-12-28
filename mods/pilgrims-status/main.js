@@ -1,15 +1,11 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, theme, run, window, keys, setBadge, checking, exec, layoutOptions } from "herdr";
+import { spaces, agents, theme, run, window, keys, setBadge, checking, exec, layoutOptions, shared } from "herdr";
 import { PROVIDERS } from "./usage.js";
+import { wordsFor, LANGUAGE_OPTION, SYSTEM_LANGUAGE_KEY } from "./words.js";
 
 // Agent counts by status, most urgent first, in the pilgrims mod's words.
-const QUEST = [
-  ["blocked", "位等你定夺"],
-  ["done", "位已取经"],
-  ["working", "位在路上"],
-  ["idle", "位在打坐"],
-];
+const STATUSES = ["blocked", "done", "working", "idle"];
 
 const WAITING_STATUS = "blocked";
 
@@ -92,6 +88,7 @@ export default class WorkspaceStatus extends View {
 
   render(cx) {
     const t = theme();
+    const words = wordsFor(layoutOptions()[LANGUAGE_OPTION], shared(SYSTEM_LANGUAGE_KEY));
     this.refreshUsage(cx);
     const space = spaces().find(s => s.active);
     const list = agents();
@@ -100,13 +97,13 @@ export default class WorkspaceStatus extends View {
     return h_flex().size_full().px(14).gap(16).items_center().bg(t.chrome).border_t(1).border_color(t.border).text_size(14).text_color(t.muted)
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(space?.branch), el => el.child(label("branch", space.branch)))
-      .children(QUEST.map(([status, words]) => [status, words, list.filter(a => a.status === status).length])
-        .filter(([, , count]) => count > 0)
-        .map(([status, words, count]) => h_flex().gap(6).items_center()
+      .children(STATUSES.map((status) => [status, list.filter(a => a.status === status).length])
+        .filter(([, count]) => count > 0)
+        .map(([status, count]) => h_flex().gap(6).items_center()
           .child(div().size(6).rounded(3).bg(t[status] ?? t.dim))
           .text_color(status === "blocked" ? t.blocked : t.muted)
-          .child(`${count} ${words}`)))
-      .when(list.length === 0, el => el.child("路上无人"))
+          .child(words.count[status](count))))
+      .when(list.length === 0, el => el.child(words.nobody))
       .child(div().flex_1())
       .when(layoutOptions().usage === true, el => el.children(PROVIDERS.filter(p => this.usage[p.name]).map(p => this.usageItem(p, this.usage[p.name], t))))
       .child(div().id("palette").text_color(t.dim).on_click(() => run("app.palette")).child(this.hint(t)));
