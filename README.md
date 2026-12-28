@@ -7,6 +7,10 @@
 
 *A Journey to the West layout for Herdr: your lead agent is Tang Sanzang, the workers it starts are his disciples. Adapted from Middle-earth for Herdr. The interface text is in Chinese.*
 
+![深色：夜里的火焰山](preview.png)
+
+![浅色：敦煌](docs/day.png)
+
 ## 角色
 
 - **师父：唐僧。** 同时只有一位。优先给手下有 worker 的 agent，其次给没有上级的 Claude。
@@ -44,7 +48,9 @@ hc label t7 west.role=bajie                 # 之后再改
 
 ## 安装
 
-在 macOS、Herdr 0.1.23 上测试过。需要 `bash` 和 `python3`。
+也可以让你的 agent 从 https://herdr.dev/layouts/Jarjarbinks8341/herdr-journey-west 添加，或者自己安装：
+
+在 macOS、Herdr 0.1.21 和 0.1.23 上测试过。需要 `bash` 和 `python3`。
 
 ```sh
 ./install.sh
