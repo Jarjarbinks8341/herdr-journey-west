@@ -44,6 +44,7 @@ Every new agent has a 10% chance of its enlightened edition, such as the Victori
 ## Also
 
 - **Language:** English or Chinese. It follows your system; change it under Language in Settings > Look.
+- **Backdrop:** the pilgrims on the road, past the Flaming Mountains by night and through the Dunhuang dunes by day. Look twice at the moon. Settings > Look > Backdrop has a plain glow instead.
 - **Space emblems:** Flower Fruit Mountain, the Heavenly Palace, the Dragon Palace, Five Elements Mountain, the Flaming Mountains, the Silken Web Cave and Vulture Peak.
 - **Toasts:** each character reports in its own words. "Sun Wukong: Old Sun is back!"
 - **Status bar:** agents by state, plus your Claude, Codex and Gemini limits (switch it off in Settings > Look).
@@ -69,7 +70,8 @@ The sprites are 24x24 character grids in `tools/sprites.py`, all drawn in code.
 ```sh
 python3 tools/sprites.py sheet.png   # redraw, with a contact sheet (needs Pillow)
 python3 tools/cast.py                # the strips above
-python3 tools/halftone.py            # the backdrops
+python3 tools/scenes.py              # the road scenes
+python3 tools/halftone.py            # the plain glow
 node --test tests/*.test.js
 ```
 

@@ -5,7 +5,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, settings } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, settings, layoutOptions } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -58,9 +58,10 @@ const REALMS_KEY = "west.emblems";
 const EMBLEM_SIZE = 20;
 const LAYOUT = "journey-west";
 
-// The halftone behind the terminals, by day or by night.
+// Behind the terminals, by day or by night: the pilgrims on the road, or the plain halftone glow.
 function backdrop() {
-  return { image: `backgrounds/journey-west/${settings().dark ? "dark" : "light"}.png`, fit: "cover" };
+  const scene = layoutOptions().backdrop === "glow" ? "" : "scene-";
+  return { image: `backgrounds/journey-west/${scene}${settings().dark ? "dark" : "light"}.png`, fit: "cover" };
 }
 
 // Each space keeps the realm it got first; a new one takes the first realm no space has.

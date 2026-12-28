@@ -171,7 +171,7 @@
     }
   ],
   "background": {
-    "image": "backgrounds/journey-west/light.png",
+    "image": "backgrounds/journey-west/scene-light.png",
     "fit": "cover"
   },
   "terminal_opacity": 0.5,
@@ -207,6 +207,22 @@
         {
           "value": "en",
           "label": "English"
+        }
+      ]
+    },
+    "backdrop": {
+      "kind": "choice",
+      "label": "Backdrop · 背景",
+      "description": "What shows behind the terminals. 终端后面的背景。",
+      "default": "scene",
+      "choices": [
+        {
+          "value": "scene",
+          "label": "On the road · 取经路"
+        },
+        {
+          "value": "glow",
+          "label": "Glow · 光点"
         }
       ]
     },

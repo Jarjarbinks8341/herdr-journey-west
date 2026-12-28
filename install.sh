@@ -25,15 +25,17 @@ put() {
 }
 
 echo "Installing into $HERDR_HOME"
-for mod in "${MODS[@]}"; do put "mods/$mod" "mods/$mod"; done
 for theme in west-day west-night; do put "themes/$theme.json" "themes/$theme.json"; done
 put "backgrounds/$LAYOUT" "backgrounds/$LAYOUT"
-put "layouts/$LAYOUT.json" "layouts/$LAYOUT.json"
 put "layouts/$LAYOUT.png" "layouts/$LAYOUT.png"
 
+# The layout goes in before the mods, in one move. On an upgrade the open window has the old one in
+# memory, and a mod that changes the backdrop writes that back whole: new options would be lost.
+NEW="$HERDR_HOME/layouts/.$LAYOUT.new"
+cp "$REPO/layouts/$LAYOUT.json" "$NEW"
 # Keep the skillshare panel for those who have it.
 if [ -d "$HERDR_HOME/mods/skillshare" ]; then
-  python3 - "$HERDR_HOME/layouts/$LAYOUT.json" <<'PY'
+  python3 - "$NEW" <<'PY'
 import json, sys
 
 path = sys.argv[1]
@@ -53,6 +55,16 @@ PY
   echo "  added your skillshare panel"
 fi
 
+if [ -e "$HERDR_HOME/layouts/$LAYOUT.json" ]; then
+  mkdir -p "$BACKUP/layouts"
+  cp "$HERDR_HOME/layouts/$LAYOUT.json" "$BACKUP/layouts/"
+  mv "$NEW" "$HERDR_HOME/layouts/$LAYOUT.json"
+  sleep 2 # for the open window to read it
+else
+  mv "$NEW" "$HERDR_HOME/layouts/$LAYOUT.json"
+fi
+for mod in "${MODS[@]}"; do put "mods/$mod" "mods/$mod"; done
+
 if command -v herdr-app >/dev/null; then
   for mod in "${MODS[@]}"; do
     (cd "$HERDR_HOME" && herdr-app check "mods/$mod") || fail "mods/$mod did not load; see the message above."
@@ -60,5 +72,9 @@ if command -v herdr-app >/dev/null; then
   herdr-app do layout.switch "{\"name\":\"$LAYOUT\"}" >/dev/null \
     || echo "Herdr isn't running: pick journey-west with ctrl-shift-l when it opens."
 fi
+python3 - "$REPO/layouts/$LAYOUT.json" "$HERDR_HOME/layouts/$LAYOUT.json" <<'PY' || fail "the open window wrote its old layout back. Run ./install.sh again."
+import json, sys
+sys.exit(json.load(open(sys.argv[1]))["options"] != json.load(open(sys.argv[2]))["options"])
+PY
 [ ! -d "$BACKUP" ] || echo "The files it replaced are in $BACKUP"
 echo "Done. ctrl-shift-l switches layouts."

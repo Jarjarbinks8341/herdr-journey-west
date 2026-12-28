@@ -10,7 +10,7 @@ Adapted from [Middle-earth](https://github.com/joaovitorwoliveira/herdr-middle-e
 
 ## What you see
 
-The window is a row with no system title bar (`"titlebar": "none"`); the macOS window buttons sit at `[12, 16]`. Ui font `.SystemUIFont`, terminal padding `[14, 12]`. The root's background is a 2400x1400 halftone PNG with `"fit": "cover"`: a 12px grid of round dots whose size and color follow a glow rising from the bottom-right corner, indigo to flame gold over `#0c0d17` at night, apricot to jade over `#f7eeda` by day. Pane cards are transparent (`#00000000`) and `terminal_opacity` is 0.5, so the glow shows through the terminals. A 1px `border` divider runs between the columns.
+The window is a row with no system title bar (`"titlebar": "none"`); the macOS window buttons sit at `[12, 16]`. Ui font `.SystemUIFont`, terminal padding `[14, 12]`. The root's background is a 2400x1400 PNG with `"fit": "cover"`: a pixel-art scene on a 300x175 grid, 8x, with Wujing, Bajie, Tang Sanzang on the horse and Wukong walking right along the lower right. By night they pass burning mountains under a grey battle station where the moon should be; by day, dunes, misty green mountains, a pagoda and a pale sun. The option `backdrop` swaps it for a halftone glow from the bottom-right corner. Pane cards are transparent (`#00000000`) and `terminal_opacity` is 0.5, so the backdrop shows through the terminals. A 1px `border` divider runs between the columns.
 
 - **Sidebar, left, 268px** (min 44, max 480, not resizable), on `chrome`:
   - **Brand**, 46px: the shipped `workspace-chrome`; a window drag area.
@@ -45,13 +45,13 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 
 ## Built from
 
-- **Layout:** a clone of `main` 0.1.16 (`layouts/journey-west.json`): root > `sidebar` (brand, `sidebar-lists` with `spaces` and `agents`, footer) and `work` (`tabs`, `work-body`, `status`). Two layout options: `language`, a choice, and `usage`, a switch that is on by default.
+- **Layout:** a clone of `main` 0.1.16 (`layouts/journey-west.json`): root > `sidebar` (brand, `sidebar-lists` with `spaces` and `agents`, footer) and `work` (`tabs`, `work-body`, `status`). Three layout options: `language` and `backdrop`, choices, and `usage`, a switch that is on by default.
 - **Shipped mods used as they are:** `workspace-chrome`, `tabs`, `pane`, `files`, `changes`.
 - **`pilgrims`:** a clone of `agents`. `words.js` holds every word in both languages, picked with `layoutOptions().language` and shared `west.system_language`, which this mod reads once with `defaults read -g AppleLanguages` on macOS and the POSIX locale variables elsewhere. `casting.js` is pure and holds the cast, the odds and `castPlayers()`. `castFor` in `main.js` feeds it `agents()` plus the live helpers in `terminals()`, using `parent`, `labels` and `program.key`. It runs `hc read` on Claude agents to find the model and context. `heroSprite` swaps two stacked `image()`s by looping their `opacity` between 7 and -6, which clamps to a crisp swap.
 - **`pilgrims-status`:** a clone of `workspace-status`. While the window is visible and `usage` is on, it runs `claude -p /usage --safe-mode`, `codex app-server` and `agy usage --json` every 5 minutes. A provider that fails is hidden.
 - **`pilgrims-toast`:** a clone of `toast`; reads `pilgrims.cast` and `pilgrims.rare`, runs the notifier named above.
 - **`west-realms`:** a clone of `spaces`; keeps emblems in shared `west.emblems`, runs `git` and `hc machine ls` as the shipped mod does, and swaps the backdrop with `layout.set` when the appearance changes.
-- **Art:** all original and drawn in code. `tools/sprites.py` writes every SVG from character grids (24x24 characters, 16x16 emblems, `crispEdges`) and the 8x banner PNGs; `tools/halftone.py` the backdrops; `tools/cast.py` the strips in `docs/`. All need Pillow.
+- **Art:** all original and drawn in code. `tools/sprites.py` writes every SVG from character grids (24x24 characters, 16x16 emblems, `crispEdges`) and the 8x banner PNGs; `tools/scenes.py` the road scenes; `tools/halftone.py` the glow; `tools/cast.py` the strips in `docs/`. All need Pillow.
 
 ## Watch out
 
@@ -59,6 +59,8 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 - **Installing takes more than `layouts/` and `mods/`.** Also copy `themes/west-day.json` and `themes/west-night.json` to the home's `themes/`, `backgrounds/journey-west/` to its `backgrounds/journey-west/`, and `layouts/journey-west.png` beside the layout. On macOS and Linux `./install.sh` does all of it and moves anything it replaces to `backups/journey-west-<time>/`. If the home has a `skillshare` mod, it also adds that panel to the installed layout.
 - **`terminals()` is empty right after a start.** Pruning the cast then would recast everyone, so prune only when it has entries.
 - **Helpers aren't in `agents()`.** They come from `terminals()` with a `parent`; only cast those whose program is an agent or reports a status.
+- **Upgrading while the layout shows:** `layout.set` writes the whole layout from memory, so a backdrop change can overwrite a new layout file. Put the layout file in first, give Herdr two seconds to read it, then the mods. `install.sh` does this.
+- **Quiet scenes:** the brightest 1% aside, text must keep 4.5:1 over the backdrop at `terminal_opacity`; the test checks both kinds.
 - **Images load lazily:** the first frames after a switch show empty sprite slots.
 - **Sprite size:** the SVGs declare 36x36 over a 24x24 viewBox, because Herdr rasterizes at the declared size.
 - In Chinese, a long status word truncates beside the manager's chip at 268px.

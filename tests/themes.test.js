@@ -71,11 +71,11 @@ for (const [appearance, t] of Object.entries(THEMES)) {
     }
   });
 
-  test(`${appearance}: terminal text reads over the backdrop`, () => {
+  for (const kind of ["scene-", ""]) test(`${appearance}: terminal text reads over ${kind || "glow-"}backdrop`, () => {
     const opacity = LAYOUT.terminal_opacity;
     const bg = rgb(t.background);
     const fg = rgb(t.foreground);
-    const path = `backgrounds/journey-west/${appearance}.png`;
+    const path = `backgrounds/journey-west/${kind}${appearance}.png`;
     const { width, height, list } = pixels(path);
     assert.deepEqual([width, height], BACKDROP_SIZE, path);
     const seen = new Map();
