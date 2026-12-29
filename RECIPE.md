@@ -1,6 +1,6 @@
 # Journey to the West · 西游记
 
-Your lead agent is Tang Sanzang and the workers it starts are his disciples: animated pixel sprites of Wukong, Bajie, Wujing, the White Dragon Horse, Nezha and Erlang that fight while they work, doze while idle and bring back a scripture when done. Dunhuang by day, the Flaming Mountains by night, when the Bull Demon King joins the cast. The interface speaks English or Chinese.
+Your lead agent is Tang Sanzang and the workers it starts are his disciples: animated pixel portraits of Wukong, Bajie, Wujing, the White Dragon Horse in human form, Nezha and Erlang. The portraits show a yellow arrow while working, closed eyes while idle and a green check when done. Dunhuang by day, the Flaming Mountains by night, when the Bull Demon King joins the cast. The interface speaks English or Chinese.
 
 ![Journey to the West](preview.png)
 
@@ -15,7 +15,7 @@ The window is a row with no system title bar (`"titlebar": "none"`); the macOS w
 - **Sidebar, left, 268px** (min 44, max 480, not resizable), on `chrome`:
   - **Brand**, 46px: the shipped `workspace-chrome`; a window drag area.
   - **Spaces** (`west-realms`), weight 1, min 90: each space has a 20px pixel emblem. Seven in order: 花果山 (peach), 天宫 (palace), 龙宫 (trident), 五行山 (rock hand), 火焰山 (fire), 盘丝洞 (web), 灵山 (lotus).
-  - **Agents** (`pilgrims`, titled Pilgrims or 取经队伍), weight 1, min 90: each card has a 36px sprite beside the character's name in semibold, a status word in `dim`, the model, the space, the tab title and the context bar. The manager carries a small `accent` chip, Master or 师父. In English the chip and the status word sit on a line of their own under the name, because the names are longer; in Chinese they share the name's line. Helpers hang under their parent as rows with a 28px sprite, "悟空 · <task name>", the machine's name when it runs on another one, and its status.
+  - **Agents** (`pilgrims`, titled Pilgrims or 取经队伍), weight 1, min 90: each card has a 36px portrait beside the character's name in semibold, a status word in `dim`, the model, the space, the tab title and the context bar. The manager carries a small `accent` chip, Master or 师父. In English the chip and the status word sit on a line of their own under the name, because the names are longer; in Chinese they share the name's line. Helpers hang under their parent as rows with a 36px portrait, "悟空 · <task name>", the machine's name when it runs on another one, and its status.
   - **Footer**, 69px: `workspace-chrome` with `{ "footer": true }`.
 - **Work column**, right:
   - **Tabs**, 42px: the shipped `tabs`; a window drag area.
@@ -34,12 +34,12 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 - **The disciples.** Everyone else draws a random least-used character from 悟空, 八戒, 沙僧, 白龙马, 哪吒 and 二郎神, so nobody repeats while one is free. 牛魔王 is one more in the draw for agents that appear while the appearance is dark.
 - **By hand.** The terminal label `west.role=<hero>` picks a character: `hc run --bg --label west.role=nezha agy` or `hc label t7 west.role=bajie`. Heroes: `tangseng wukong bajie wujing bailongma nezha erlang niumowang`.
 - The choice is kept per terminal address in shared `pilgrims.cast`, so it survives restarts.
-- **Editions.** A new casting has a 10% chance of the enlightened edition (gold halo, its own name such as 斗战胜佛). Wukong first rolls 1% for 六耳猕猴, the Six-Eared Macaque. Kept in shared `pilgrims.rare` as `{ sprite }`; its name comes from `words.js`, so it follows the language.
-- **Working:** two frames swap every 800ms: the weapon at rest, then levelled with a spark; the horse gallops. The status word follows the time worked: 取经路上, 翻山越岭 from 10 minutes, 深入妖洞 from 30, 九九八十一难 from 60. The manager says 调度徒弟.
-- **Idle:** eyes closed with a drifting z, two frames every 1800ms. 打坐歇息, or 诵经打坐 for the manager.
-- **Blocked:** a still sprite with a red `!` in the top-left corner. 求佛祖示下: the Buddha is you.
-- **Done:** a still sprite with a scroll in the top-left corner. 取回真经, or 功德圆满 for the manager. Helper rows show a done helper as idle, as the shipped mod does.
-- **Toasts** (`pilgrims-toast`): "<program> finished" and "<program> needs you" become the character's own line ("悟空：俺老孙回来也！", "八戒：要不……咱们先散伙？") with its 28px sprite. Other toasts look like Herdr's own.
+- **Editions.** A new casting has a 10% chance of the enlightened edition (gold frame, its own name such as 斗战胜佛). Wukong first rolls 1% for 六耳猕猴, the Six-Eared Macaque. Kept in shared `pilgrims.rare` as `{ sprite }`; its name comes from `words.js`, so it follows the language.
+- **Working:** the portrait lifts one pixel and the yellow arrow flashes on an 800ms loop. The status word follows the time worked: 取经路上, 翻山越岭 from 10 minutes, 深入妖洞 from 30, 九九八十一难 from 60. The manager says 调度徒弟.
+- **Idle:** the character nods with eyes closed on an 1800ms loop. 打坐歇息, or 诵经打坐 for the manager.
+- **Blocked:** a still portrait with an exclamation mark on red in the bottom-right corner. 求佛祖示下: the Buddha is you.
+- **Done:** a still portrait with a check on green in the bottom-right corner. 取回真经, or 功德圆满 for the manager. Helper rows show a done helper as idle, as the shipped mod does.
+- **Toasts** (`pilgrims-toast`): "<program> finished" and "<program> needs you" become the character's own line ("悟空：俺老孙回来也！", "八戒：要不……咱们先散伙？") with its 36px portrait. Other toasts look like Herdr's own.
 - **System banners:** when the window is not active, the same text goes to macOS through `terminal-notifier` (falling back to `osascript`) or to Linux through `notify-send`, with the character's PNG.
 - The number of blocked agents shows on the Dock icon. Clicks, keys, sorting and pinning are the shipped `agents` and `spaces` behavior.
 
@@ -51,7 +51,7 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 - **`pilgrims-status`:** a clone of `workspace-status`. While the window is visible and `usage` is on, it runs `claude -p /usage --safe-mode`, `codex app-server` and `agy usage --json` every 5 minutes. A provider that fails is hidden.
 - **`pilgrims-toast`:** a clone of `toast`; reads `pilgrims.cast` and `pilgrims.rare`, runs the notifier named above.
 - **`west-realms`:** a clone of `spaces`; keeps emblems in shared `west.emblems`, runs `git` and `hc machine ls` as the shipped mod does, and swaps the backdrop with `layout.set` when the appearance changes.
-- **Art:** all original and drawn in code. `tools/sprites.py` writes every SVG from character grids (24x24 characters, 16x16 emblems, `crispEdges`) and the 8x banner PNGs; `tools/scenes.py` the road scenes; `tools/halftone.py` the glow; `tools/cast.py` the strips in `docs/`. All need Pillow.
+- **Art.** The original 48×48 pixel portraits use traditional character designs and costume details from the TV series. No photographs appear in the art. With Pillow installed, run `python3 tools/portraits.py` to rebuild the SVGs, 192×192 notification PNGs, README galleries and layout preview. Append `sheet.png` for a contact sheet. `python3 tools/sprites.py` writes the 16×16 emblems. Its full-body figures still supply the backgrounds in `tools/scenes.py`. `tools/halftone.py` draws the glow.
 
 ## Watch out
 
@@ -62,7 +62,7 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 - **Upgrading while the layout shows:** `layout.set` writes the whole layout from memory, so a backdrop change can overwrite a new layout file. Put the layout file in first, give Herdr two seconds to read it, then the mods. `install.sh` does this.
 - **Quiet scenes:** the brightest 1% aside, text must keep 4.5:1 over the backdrop at `terminal_opacity`; the test checks both kinds.
 - **Images load lazily:** the first frames after a switch show empty sprite slots.
-- **Sprite size:** the SVGs declare 36x36 over a 24x24 viewBox, because Herdr rasterizes at the declared size.
+- **Sprite size:** the SVGs declare 36×36 over a 48×48 viewBox, because Herdr rasterizes at the declared size.
 - In Chinese, a long status word truncates beside the manager's chip at 268px.
 - Tested on Herdr 0.1.21 and 0.1.23, macOS. Linux and Windows are untested; Windows has no banners.
 

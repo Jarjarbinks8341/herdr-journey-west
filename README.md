@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/cast.png" alt="Pixel sprites of Tang Sanzang, Sun Wukong, Zhu Bajie, Sha Wujing, Nezha, Erlang Shen, the Bull Demon King and the White Dragon Horse" width="900"></p>
+<p align="center"><img src="docs/cast.png" alt="Pixel portraits of Tang Sanzang, Sun Wukong, Zhu Bajie, Sha Wujing, the White Dragon Horse in human form, Nezha, Erlang Shen and the Bull Demon King" width="900"></p>
 
 # Journey to the West for Herdr · 西游记
 
@@ -15,7 +15,7 @@ A Journey to the West layout for the [Herdr](https://herdr.dev) desktop app: you
 - **The master: Tang Sanzang.** One at a time. An agent with workers of its own comes first, then a Claude that nobody started.
 - **The disciples: Sun Wukong, Zhu Bajie, Sha Wujing, the White Dragon Horse, Nezha and Erlang Shen.** Drawn at random; nobody repeats while someone is free.
 - **The Bull Demon King** only joins in dark mode.
-- Workers hang under the agent that started them, sprite and all, with the machine's name when they run on another one.
+- Workers hang under the agent that started them, portrait and all, with the machine's name when they run on another one.
 
 To pick a character yourself, label the terminal:
 
@@ -37,7 +37,7 @@ The Buddha is you.
 
 ## Enlightened editions
 
-<p align="center"><img src="docs/rare.png" alt="The sprites in gold with a halo" width="900"></p>
+<p align="center"><img src="docs/rare.png" alt="Eight gold-framed enlightened portraits and the Six-Eared Macaque in purple" width="900"></p>
 
 Every new agent has a 10% chance of its enlightened edition, such as the Victorious Fighting Buddha. Sun Wukong has a 1% chance of really being the **Six-Eared Macaque**.
 
@@ -65,11 +65,12 @@ Anything it replaces moves to `~/.config/herdr-app/backups/`. A skillshare panel
 
 The words are in `mods/pilgrims/words.js`. After a change, copy it over the ones in `mods/pilgrims-toast/` and `mods/pilgrims-status/`: mods can't import each other's files.
 
-The sprites are 24x24 character grids in `tools/sprites.py`, all drawn in code.
+The original 48×48 pixel portraits draw on traditional character designs and costume details from the TV series. The artwork uses no photographs. The sidebar and in-app notifications display the portraits at 36×36. Regeneration requires Pillow.
 
 ```sh
-python3 tools/sprites.py sheet.png   # redraw, with a contact sheet (needs Pillow)
-python3 tools/cast.py                # the strips above
+python3 tools/portraits.py           # portraits, banners, galleries and layout preview
+python3 tools/portraits.py sheet.png # also save a contact sheet
+python3 tools/sprites.py             # space emblems
 python3 tools/scenes.py              # the road scenes
 python3 tools/halftone.py            # the plain glow
 node --test tests/*.test.js

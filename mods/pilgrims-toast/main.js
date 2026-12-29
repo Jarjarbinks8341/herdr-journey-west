@@ -11,7 +11,7 @@ import { displayName, wordsFor, LANGUAGE_OPTION, SYSTEM_LANGUAGE_KEY } from "./w
 const CAST_KEY = "pilgrims.cast";
 // Also written by the pilgrims mod: terminal address to the edition it drew, { sprite }.
 const RARE_KEY = "pilgrims.rare";
-const HERO_ICON_SIZE = 28;
+const HERO_ICON_SIZE = 36;
 // Herdr's own agent toasts read "<program> finished" or "<program> needs you".
 const AGENT_TOAST = /^(.+) (finished|needs you)$/;
 const POSE = { finished: "done", "needs you": "blocked" };

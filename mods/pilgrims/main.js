@@ -104,7 +104,7 @@ const CAST_KEY = "pilgrims.cast";
 const RARE_KEY = "pilgrims.rare";
 const SPRITE_SIZE = 36;
 const RAIL_SPRITE_SIZE = 28;
-const HELPER_SPRITE_SIZE = 28;
+const HELPER_SPRITE_SIZE = 36;
 const MINUTE = 60000;
 // Longest first: the first stage the agent has worked past names its mood.
 const ROAD_STAGES = [
@@ -128,7 +128,7 @@ const STEP_PERIOD = 800;
 // Loops only ease; swinging far past 0..1 makes the opacity cross over in about one frame, a crisp swap.
 const SWAP_LOW = -6;
 const SWAP_HIGH = 7;
-// Dozing is slower than fighting.
+// The resting nod is slower than the working pose.
 const IDLE_PERIOD = 1800;
 
 function twoFrames(still, second, period, size) {

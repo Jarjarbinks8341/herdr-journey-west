@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/cast.png" alt="唐僧、悟空、八戒、沙僧、哪吒、二郎神、牛魔王、白龙马的像素头像" width="900"></p>
+<p align="center"><img src="docs/cast.png" alt="唐僧、悟空、八戒、沙僧、人形白龙马、哪吒、二郎神、牛魔王的像素头像" width="900"></p>
 
 # 西游记 · Journey to the West for Herdr
 
@@ -36,7 +36,7 @@ hc label t7 west.role=bajie                 # 之后再改
 
 ## 成佛版
 
-<p align="center"><img src="docs/rare.png" alt="金色佛光版头像" width="900"></p>
+<p align="center"><img src="docs/rare.png" alt="八位角色的金框成佛版头像和紫框六耳猕猴" width="900"></p>
 
 每个新 agent 有 10% 的机会抽到成佛版，比如斗战胜佛、净坛使者。悟空另有 1% 的机会其实是**六耳猕猴**。
 
@@ -64,11 +64,12 @@ hc label t7 west.role=bajie                 # 之后再改
 
 界面文字都在 `mods/pilgrims/words.js`。改完后把它复制到 `mods/pilgrims-toast/` 和 `mods/pilgrims-status/`，因为 mod 之间不能互相引用文件。
 
-头像都是 `tools/sprites.py` 里的 24x24 字符网格，由代码生成，没有使用网上的图片。
+头像均为 48×48 原创像素画，沿用传统扮相和电视剧中的服饰元素，画面中没有使用照片。侧栏和应用内通知以 36×36 显示。重新生成需要 Pillow。
 
 ```sh
-python3 tools/sprites.py sheet.png   # 重新生成，并输出一张总览图（需要 Pillow）
-python3 tools/cast.py                # README 和布局预览图
+python3 tools/portraits.py           # 头像、通知图标、README 和布局预览图
+python3 tools/portraits.py sheet.png # 同时输出一张总览图
+python3 tools/sprites.py             # 空间徽章
 python3 tools/scenes.py              # 取经路背景
 python3 tools/halftone.py            # 光点背景
 node --test tests/*.test.js
