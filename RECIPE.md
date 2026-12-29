@@ -55,7 +55,7 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 
 ## Watch out
 
-- **A mod can't import another mod's files.** Herdr refuses `../pilgrims/words.js`, so `pilgrims-toast` and `pilgrims-status` hold copies of `words.js`; a test keeps the three the same.
+- **A mod can't import another mod's files.** Herdr refuses `../pilgrims/words.js`, so `pilgrims-toast`, `pilgrims-status` and `west-realms` hold copies of `words.js`; a test keeps the four the same.
 - **Installing takes more than `layouts/` and `mods/`.** Also copy `themes/west-day.json` and `themes/west-night.json` to the home's `themes/`, `backgrounds/journey-west/` to its `backgrounds/journey-west/`, and `layouts/journey-west.png` beside the layout. On macOS and Linux `./install.sh` does all of it and moves anything it replaces to `backups/journey-west-<time>/`. If the home has a `skillshare` mod, it also adds that panel to the installed layout.
 - **`terminals()` is empty right after a start.** Pruning the cast then would recast everyone, so prune only when it has entries.
 - **Helpers aren't in `agents()`.** They come from `terminals()` with a `parent`; only cast those whose program is an agent or reports a status.

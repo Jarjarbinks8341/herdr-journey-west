@@ -10,7 +10,11 @@ LAYOUT="journey-west"
 BACKUP="$HERDR_HOME/backups/$LAYOUT-$(date +%Y%m%d-%H%M%S)"
 MODS=(pilgrims pilgrims-toast pilgrims-status west-realms)
 
-fail() { echo "install.sh: $*" >&2; exit 1; }
+fail() {
+  echo "install.sh: $*" >&2
+  [ ! -d "$BACKUP" ] || echo "install.sh: the files it replaced are in $BACKUP" >&2
+  exit 1
+}
 command -v python3 >/dev/null || fail "python3 is needed."
 [ -d "$HERDR_HOME" ] || fail "no Herdr home at $HERDR_HOME. Open Herdr once, or set HERDR_APP_HOME."
 
