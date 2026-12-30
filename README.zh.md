@@ -34,6 +34,8 @@ hc label t7 west.role=bajie                 # 之后再改
 | 完成 | 取回真经 | 功德圆满 |
 | 等你回复 | 求佛祖示下 | 求佛祖示下 |
 
+佛祖就是你。
+
 ## 成佛版
 
 <p align="center"><img src="docs/rare.png" alt="八位角色的金框成佛版头像和紫框六耳猕猴" width="900"></p>
@@ -45,6 +47,7 @@ hc label t7 west.role=bajie                 # 之后再改
 - **语言：** 中文或英文，默认跟随系统，在 Settings > Look 的 Language 里切换。英文界面里，状态单独占一行。
 - **背景：** 师徒四人走在取经路上，深色是夜里的火焰山，浅色是敦煌沙漠。仔细看看那个月亮。想要简单一点，在 Settings > Look 的 Backdrop 里换成光点。
 - **空间徽章：** 花果山、天宫、龙宫、五行山、火焰山、盘丝洞、灵山。
+- **通知：** 每个角色用自己的口吻汇报，比如“悟空：俺老孙回来也！”
 - **主题：** 浅色是敦煌，深色是夜里的火焰山。
 - **状态栏：** 各状态的人数，以及 Claude、Codex、Gemini 的额度（可在 Settings > Look 关闭）。
 
@@ -63,6 +66,8 @@ hc label t7 west.role=bajie                 # 之后再改
 在 macOS、Herdr 0.1.21 和 0.1.23 上测试过。需要 `bash` 和 `python3`。
 
 ```sh
+git clone https://github.com/Jarjarbinks8341/herdr-journey-west
+cd herdr-journey-west
 ./install.sh
 ```
 

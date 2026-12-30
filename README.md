@@ -46,6 +46,7 @@ Every new agent has a 10% chance of its enlightened edition, such as the Victori
 - **Language:** English or Chinese. It follows your system; change it under Language in Settings > Look.
 - **Backdrop:** the pilgrims on the road, past the Flaming Mountains by night and through the Dunhuang dunes by day. Look twice at the moon. Settings > Look > Backdrop has a plain glow instead.
 - **Space emblems:** Flower Fruit Mountain, the Heavenly Palace, the Dragon Palace, Five Elements Mountain, the Flaming Mountains, the Silken Web Cave and Vulture Peak.
+- **Themes:** Dunhuang by day, the Flaming Mountains by night.
 - **Toasts:** each character reports in its own words. "Sun Wukong: Old Sun is back!"
 - **Status bar:** agents by state, plus your Claude, Codex and Gemini limits (switch it off in Settings > Look).
 
