@@ -34,9 +34,9 @@ function pixels(name) {
 }
 
 test("both portrait editions cover the full grid and keep readable status marks", () => {
-  assert.equal(HEROES.length, 8);
-  assert.equal(readdirSync(new URL("sprites/", dir)).length, 119);
-  assert.equal(readdirSync(new URL("banners/", dir)).length, 34);
+  assert.equal(HEROES.length, 9);
+  assert.equal(readdirSync(new URL("sprites/", dir)).length, 133);
+  assert.equal(readdirSync(new URL("banners/", dir)).length, 38);
   const seen = new Set();
   const editions = HEROES.flatMap(hero => [hero, hero + "-rare"]);
   editions.push("wukong-macaque");

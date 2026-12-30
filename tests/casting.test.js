@@ -54,10 +54,20 @@ test("a label picks the character", () => {
   assert.ok(HEROES.includes(cast([player("t1", { role: "nobody" })]).cast.t1));
 });
 
-test("the Bull Demon King only comes at night", () => {
+test("the Bull Demon King and Princess Iron Fan only enter random draws at night", () => {
   const all = Array.from({ length: 12 }, (_, i) => player(`t${i}`));
-  assert.ok(!Object.values(cast(all).cast).includes("niumowang"));
-  assert.ok(Object.values(cast(all, {}, { dark: true }).cast).includes("niumowang"));
+  const day = Object.values(cast(all).cast);
+  const night = Object.values(cast(all, {}, { dark: true }).cast);
+  for (const hero of ["niumowang", "tieshan"]) {
+    assert.ok(!day.includes(hero));
+    assert.ok(night.includes(hero));
+  }
+});
+
+test("a label picks Princess Iron Fan in either mode", () => {
+  for (const dark of [false, true]) {
+    assert.equal(cast([player("t1", { role: "tieshan" })], {}, { dark }).cast.t1, "tieshan");
+  }
 });
 
 test("every character and edition has its art in every state", () => {

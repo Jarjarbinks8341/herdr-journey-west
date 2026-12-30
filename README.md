@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/cast.png" alt="Pixel portraits of Tang Sanzang, Sun Wukong, Zhu Bajie, Sha Wujing, the White Dragon Horse in human form, Nezha, Erlang Shen and the Bull Demon King" width="900"></p>
+<p align="center"><img src="docs/cast.png" alt="Pixel portraits of Tang Sanzang, Sun Wukong, Zhu Bajie, Sha Wujing, the White Dragon Horse in human form, Nezha, Erlang Shen, the Bull Demon King and Princess Iron Fan" width="900"></p>
 
 # Journey to the West for Herdr · 西游记
 
@@ -14,7 +14,7 @@ A Journey to the West layout for the [Herdr](https://herdr.dev) desktop app: you
 
 - **The master: Tang Sanzang.** One at a time. An agent with workers of its own comes first, then a Claude that nobody started.
 - **The disciples: Sun Wukong, Zhu Bajie, Sha Wujing, the White Dragon Horse, Nezha and Erlang Shen.** Drawn at random; nobody repeats while someone is free.
-- **The Bull Demon King** only joins in dark mode.
+- **The Bull Demon King and Princess Iron Fan** join random draws only in dark mode. You can choose either by label in both modes.
 - Workers hang under the agent that started them, portrait and all, with the machine's name when they run on another one.
 
 To pick a character yourself, label the terminal:
@@ -24,7 +24,7 @@ hc run --bg --label west.role=nezha agy     # when starting it
 hc label t7 west.role=bajie                 # or later
 ```
 
-Names: `tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang`.
+Names: `tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang` `tieshan`.
 
 | State | Disciples | Tang Sanzang |
 |---|---|---|
@@ -37,7 +37,7 @@ The Buddha is you.
 
 ## Enlightened editions
 
-<p align="center"><img src="docs/rare.png" alt="Eight gold-framed enlightened portraits and the Six-Eared Macaque in purple" width="900"></p>
+<p align="center"><img src="docs/rare.png" alt="Nine gold-framed enlightened portraits and the Six-Eared Macaque in purple" width="900"></p>
 
 Every new agent has a 10% chance of its enlightened edition, such as the Victorious Fighting Buddha. Sun Wukong has a 1% chance of really being the **Six-Eared Macaque**.
 

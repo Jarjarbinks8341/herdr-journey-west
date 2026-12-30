@@ -1,6 +1,6 @@
 # Journey to the West · 西游记
 
-Your lead agent is Tang Sanzang and the workers it starts are his disciples: animated pixel portraits of Wukong, Bajie, Wujing, the White Dragon Horse in human form, Nezha and Erlang. The portraits show a yellow arrow while working, closed eyes while idle and a green check when done. Dunhuang by day, the Flaming Mountains by night, when the Bull Demon King joins the cast. The interface speaks English or Chinese.
+Your lead agent is Tang Sanzang and the workers it starts are his disciples: animated pixel portraits of Wukong, Bajie, Wujing, the White Dragon Horse in human form, Nezha and Erlang. The portraits show a yellow arrow while working, closed eyes while idle and a green check when done. Dunhuang by day, the Flaming Mountains by night, when the Bull Demon King and Princess Iron Fan join the cast. The interface speaks English or Chinese.
 
 ![Journey to the West](preview.png)
 
@@ -31,8 +31,8 @@ Themes, set on the layout as `{ "light": "west-day", "dark": "west-night" }`:
 
 - **Language.** The layout option `language` (Settings > Look) is `auto`, `zh` or `en`, `auto` by default. `auto` follows the system's first language: Chinese reads Chinese, anything else English, and Chinese when it can't be read (Windows). A change shows at once. The Chinese words quoted below have English counterparts in `words.js`: 取经路上 is On the road, 翻山越岭 Over the mountains, 深入妖洞 In the demon's cave, 九九八十一难 81 Tribulations, 打坐歇息 Meditating, 取回真经 Scripture won, 求佛祖示下 Asks the Buddha.
 - **The manager.** At most one agent is cast as Tang Sanzang (a label can add another). An agent nobody started that has helpers comes first; otherwise a newly seen Claude Code that nobody started. When the manager closes, an agent with helpers is promoted, or the next new Claude takes the part.
-- **The disciples.** Everyone else draws a random least-used character from 悟空, 八戒, 沙僧, 白龙马, 哪吒 and 二郎神, so nobody repeats while one is free. 牛魔王 is one more in the draw for agents that appear while the appearance is dark.
-- **By hand.** The terminal label `west.role=<hero>` picks a character: `hc run --bg --label west.role=nezha agy` or `hc label t7 west.role=bajie`. Heroes: `tangseng wukong bajie wujing bailongma nezha erlang niumowang`.
+- **The disciples.** Everyone else draws a random least-used character from 悟空, 八戒, 沙僧, 白龙马, 哪吒 and 二郎神, so nobody repeats while one is free. 牛魔王 and 铁扇公主 enter the draw only in dark mode. Both can be selected by label in either mode.
+- **By hand.** The terminal label `west.role=<hero>` picks a character: `hc run --bg --label west.role=nezha agy` or `hc label t7 west.role=bajie`. Heroes: `tangseng wukong bajie wujing bailongma nezha erlang niumowang tieshan`.
 - The choice is kept per terminal address in shared `pilgrims.cast`, so it survives restarts.
 - **Editions.** A new casting has a 10% chance of the enlightened edition (gold frame, its own name such as 斗战胜佛). Wukong first rolls 1% for 六耳猕猴, the Six-Eared Macaque. Kept in shared `pilgrims.rare` as `{ sprite }`; its name comes from `words.js`, so it follows the language.
 - **Working:** the portrait lifts one pixel and the yellow arrow flashes on an 800ms loop. The status word follows the time worked: 取经路上, 翻山越岭 from 10 minutes, 深入妖洞 from 30, 九九八十一难 from 60. The manager says 调度徒弟.

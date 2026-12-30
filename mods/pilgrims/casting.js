@@ -2,12 +2,12 @@
 
 export const MANAGER = "tangseng";
 export const DISCIPLES = ["wukong", "bajie", "wujing", "bailongma", "nezha", "erlang"];
-// Joins the casting only for agents started while the system is dark.
-export const NIGHT_DEMON = "niumowang";
+// Join the casting only for agents started while the system is dark.
+export const NIGHT_DEMONS = ["niumowang", "tieshan"];
 // `hc label <terminal> west.role=nezha` picks a character by hand.
 export const ROLE_LABEL = "west.role";
 
-export const HEROES = [MANAGER, ...DISCIPLES, NIGHT_DEMON];
+export const HEROES = [MANAGER, ...DISCIPLES, ...NIGHT_DEMONS];
 export const RARE_CHANCE = 0.1;
 export const MACAQUE_CHANCE = 0.01;
 
@@ -52,7 +52,7 @@ export function castPlayers(players, stored, storedRare, { alive = null, dark = 
     const manager = free.find((p) => !p.parent && leads(p)) ?? free.find((p) => !p.parent && p.claude && !cast[p.address]);
     if (manager) assign(manager.address, MANAGER);
   }
-  const pool = dark ? [...DISCIPLES, NIGHT_DEMON] : DISCIPLES;
+  const pool = dark ? [...DISCIPLES, ...NIGHT_DEMONS] : DISCIPLES;
   for (const p of free) {
     if (HEROES.includes(cast[p.address])) continue;
     assign(p.address, pickHero(pool, players.map((q) => cast[q.address]).filter(Boolean), random));

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/cast.png" alt="唐僧、悟空、八戒、沙僧、人形白龙马、哪吒、二郎神、牛魔王的像素头像" width="900"></p>
+<p align="center"><img src="docs/cast.png" alt="唐僧、悟空、八戒、沙僧、人形白龙马、哪吒、二郎神、牛魔王、铁扇公主的像素头像" width="900"></p>
 
 # 西游记 · Journey to the West for Herdr
 
@@ -15,7 +15,7 @@
 
 - **师父：唐僧。** 同时只有一位。优先给手下有 worker 的 agent，其次给没有上级的 Claude。
 - **徒弟：悟空、八戒、沙僧、白龙马、哪吒、二郎神。** 随机分配，全部上场之前不重复。
-- **牛魔王** 只在深色模式下出现。
+- **牛魔王和铁扇公主** 只在深色模式下随机登场。两种模式都能用标签指定他们。
 - 由师父派出的 worker 会带着头像挂在师父下面；在别的机器上的会标出机器名。
 
 想指定角色，给终端加标签：
@@ -25,7 +25,7 @@ hc run --bg --label west.role=nezha agy     # 启动时指定
 hc label t7 west.role=bajie                 # 之后再改
 ```
 
-可用的名字：`tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang`。
+可用的名字：`tangseng` `wukong` `bajie` `wujing` `bailongma` `nezha` `erlang` `niumowang` `tieshan`。
 
 | 状态 | 徒弟 | 唐僧 |
 |---|---|---|
@@ -38,7 +38,7 @@ hc label t7 west.role=bajie                 # 之后再改
 
 ## 成佛版
 
-<p align="center"><img src="docs/rare.png" alt="八位角色的金框成佛版头像和紫框六耳猕猴" width="900"></p>
+<p align="center"><img src="docs/rare.png" alt="九位角色的金框成佛版头像和紫框六耳猕猴" width="900"></p>
 
 每个新 agent 有 10% 的机会抽到成佛版，比如斗战胜佛、净坛使者。悟空另有 1% 的机会其实是**六耳猕猴**。
 

@@ -10,11 +10,13 @@ const zh = {
   names: {
     tangseng: "唐僧", wukong: "悟空", bajie: "八戒", wujing: "沙僧",
     bailongma: "白龙马", nezha: "哪吒", erlang: "二郎神", niumowang: "牛魔王",
+    tieshan: "铁扇公主",
   },
   editions: {
     rare: {
       tangseng: "旃檀功德佛", wukong: "斗战胜佛", bajie: "净坛使者", wujing: "金身罗汉",
       bailongma: "八部天龙马", nezha: "莲花化身哪吒", erlang: "显圣真君", niumowang: "平天大圣",
+      tieshan: "铁扇仙",
     },
     macaque: { wukong: "六耳猕猴" },
   },
@@ -63,6 +65,7 @@ const zh = {
     nezha: { done: "{name}：小爷我搞定了！", blocked: "{name}：我命由我，但这一步得问你" },
     erlang: { done: "{name}：天眼看过，没有破绽", blocked: "{name}：听调不听宣，这次等你发话" },
     niumowang: { done: "{name}：俺老牛办妥了", blocked: "{name}：芭蕉扇借不借？你说了算" },
+    tieshan: { done: "{name}：一扇下去，火灭了", blocked: "{name}：想借扇子？先给我个准话" },
   },
 };
 
@@ -70,11 +73,13 @@ const en = {
   names: {
     tangseng: "Tang Sanzang", wukong: "Sun Wukong", bajie: "Zhu Bajie", wujing: "Sha Wujing",
     bailongma: "White Dragon Horse", nezha: "Nezha", erlang: "Erlang Shen", niumowang: "Bull Demon King",
+    tieshan: "Princess Iron Fan",
   },
   editions: {
     rare: {
       tangseng: "Buddha of Sandalwood", wukong: "Victorious Fighting Buddha", bajie: "Cleaner of Altars", wujing: "Golden Arhat",
       bailongma: "Heavenly Dragon Horse", nezha: "Lotus-born Nezha", erlang: "True Lord Erlang", niumowang: "Heaven-leveling Sage",
+      tieshan: "Iron Fan Immortal",
     },
     macaque: { wukong: "Six-Eared Macaque" },
   },
@@ -119,6 +124,7 @@ const en = {
     nezha: { done: "{name}: Nailed it!", blocked: "{name}: My fate is mine, but this step is yours" },
     erlang: { done: "{name}: My third eye sees no flaw", blocked: "{name} takes no summons, but awaits your word" },
     niumowang: { done: "{name}: The Bull has handled it", blocked: "{name}: Lend the Banana Fan? You decide" },
+    tieshan: { done: "{name}: One wave, and the fire is out", blocked: "{name}: Want the fan? Give me an answer first" },
   },
 };
 
