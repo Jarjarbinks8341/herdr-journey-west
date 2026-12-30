@@ -48,6 +48,14 @@ hc label t7 west.role=bajie                 # 之后再改
 - **主题：** 浅色是敦煌，深色是夜里的火焰山。
 - **状态栏：** 各状态的人数，以及 Claude、Codex、Gemini 的额度（可在 Settings > Look 关闭）。
 
+## 背景音乐（macOS）
+
+音乐默认关闭。在 **Settings > Look > Music（背景音乐）** 选择“轻柔”或“适中”，点状态栏的 ♪ 暂停或继续播放。
+
+《八十一难》是用代码合成的原创曲目，未使用采样。全曲分五段，从长安启程，踏上西路，妖洞遇险，转入五行山下的孤寂，最后灵山在望。
+
+可将自己的音乐放进 `~/.config/herdr-app/music/journey-west/`。播放器优先选 `bashiyi.*`，其次是 `all.*`，再按文件名排序选第一首。支持 MP3、M4A、AAC、WAV、AIFF 和 FLAC。
+
 ## 安装
 
 也可以让你的 agent 从 https://herdr.dev/layouts/Jarjarbinks8341/herdr-journey-west 添加，或者自己安装：

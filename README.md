@@ -49,6 +49,14 @@ Every new agent has a 10% chance of its enlightened edition, such as the Victori
 - **Toasts:** each character reports in its own words. "Sun Wukong: Old Sun is back!"
 - **Status bar:** agents by state, plus your Claude, Codex and Gemini limits (switch it off in Settings > Look).
 
+## Music on macOS
+
+Music is off by default. Choose **Soft** or **Normal** under **Settings > Look > Music**. Click ♪ in the status bar to pause or resume.
+
+*Eighty-One Trials* is an original, sample-free piece synthesized in code. Its five sections follow the pilgrims from Chang’an along the western road, into a demon’s cave, through the silence beneath Five Elements Mountain and on to Spirit Mountain.
+
+To play your own music, put a file in `~/.config/herdr-app/music/journey-west/`. The player prefers `bashiyi.*`, then `all.*`, then the first other MP3, M4A, AAC, WAV, AIFF or FLAC file in alphabetical order.
+
 ## Install
 
 Ask your agent to add https://herdr.dev/layouts/Jarjarbinks8341/herdr-journey-west, or run it yourself. Tested on macOS with Herdr 0.1.21 and 0.1.23; needs `bash` and `python3`.

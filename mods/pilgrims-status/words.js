@@ -39,6 +39,7 @@ const zh = {
   nobody: "路上无人",
   // Everything around the pilgrims: spaces, machines, the status bar and login notices.
   ui: {
+    musicPause: "暂停音乐", musicPlay: "播放音乐",
     spaces: "空间", thisComputer: "本机", commands: "命令", loading: "加载中…",
     copy: "复制", copied: "已复制",
     needsLogin: "需要登录，请运行",
@@ -95,6 +96,7 @@ const en = {
   },
   nobody: "The road is quiet",
   ui: {
+    musicPause: "Pause the music", musicPlay: "Play the music",
     spaces: "Spaces", thisComputer: "This computer", commands: "commands", loading: "Loading…",
     copy: "Copy", copied: "Copied",
     needsLogin: "needs a login: run",
