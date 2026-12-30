@@ -14,7 +14,7 @@ PALETTES = {
     'nezha': '190e20 292137 55445e 974737 d67753 f6a978 ffdbab c62238 76123b b42550 f25768 ffada0 d38926 ffe17d',
     'erlang': '101525 23263a 474c60 844034 b7674d e4a17b ffd5a4 922e34 253b64 5278a3 a5c4df f4ffff 9c7037 ffdd8c',
     'niumowang': '120f18 30212a 765046 46252a 713e31 a06040 d89a57 db2328 171928 323345 57586a a5a3ad b27829 ffdb77',
-    'tieshan': '1b1016 191722 3a3852 d2a08c eec3ab f9dcc6 fff0dd b8243a 4a1018 8c1a24 c8262e ee5a52 7c8794 eef4fa',
+    'tieshan': '1b1016 191722 3a3852 d2a08c eec3ab f9dcc6 fff0dd b8243a 321733 8c1a24 71316c b66499 d99536 ffe593',
     'macaque': '110f1b 493b45 887579 533541 866056 b48974 e2b699 ff3138 221832 402755 794799 c68cdd 8b58a3 edafff',
 }
 CAST = ('tangseng','wukong','bajie','wujing','bailongma','nezha','erlang','niumowang','tieshan','macaque')
@@ -613,108 +613,116 @@ def beast(q,state,bull):
         mouth(q,state,33,True)
 
 
-FAN_LIGHT, FAN_MAIN, FAN_VEIN, FAN_RIB = 'e6dcc0', 'cdbf9f', 'a08a68', 'a8452c'
+def tieshan(q,state):
+    p,l=q.p,q.l
+    # Mirror around the face, which sits to the right of the fan.
+    def mirror(coords):
+        return [30+sign*(v-30) if i%2==0 else v for i,v in enumerate(coords)]
+    def line(k,*coords,**kw):
+        l(k,*mirror(coords),**kw)
+    def poly(k,*coords,**kw):
+        p(k,*mirror(coords),**kw)
+    p('a',9,48,13,36,25,31,35,31,46,36,48,48,edge='i')
+    p('s',26,26,34,26,35,35,30,41,25,35)
+    p('m',27,31,32,32,33,36,30,39,27,36)
+    for sign in (1,-1):
+        poly('c',12,48,15,36,24,32,30,44,27,48)
+        line('e',15,37,23,34,20,41)
+        poly('h',22,34,25,32,30,42,30,46,25,41,edge='i')
+        line('t',22,35,25,39,30,44)
+        line('i',25,33,27,35,30,36)
+        line('g',26,34,27,34)
+    p('h',28,37,30,35,32,37,30,40,edge='i')
+    l('H',29,37,30,37)
 
+    p('h',18,21,18,14,22,10,25,5,30,4,35,5,38,10,42,14,42,21,
+      39,29,35,27,25,27,21,29,edge='i')
+    p('s',21,15,30,11,39,15,39,22,36,27,31,31,29,31,24,27,21,22,edge='i')
+    p('m',22,16,30,13,37,16,37,23,34,28,31,30,28,30,24,26,22,21)
+    p('l',23,17,29,15,28,23,24,24,23,22)
+    l('s',30,21,31,24,29,24)
+    l('l',29,22,29,23)
+    for sign in (1,-1):
+        # Two gold-tipped horns set into each side of the bun.
+        poly('h',25,15,20,14,17,11,16,6,20,9,25,8,edge='i')
+        poly('t',16,6,20,9,18,11)
+        line('g',16,6,18,8)
+        line('H',19,11,21,10,23,10,24,9)
+        line('t',21,9,20,13)
+        line('g',21,10,21,11)
+        line('t',24,9,23,13)
+        poly('h',27,10,23,7,21,2,25,4,29,5,edge='i')
+        poly('t',21,2,25,4,23,6)
+        line('g',21,2,23,4)
+        line('H',24,6,26,6,28,7)
+        line('t',26,5,25,8)
+        line('t',24,10,26,12,30,13)
+        for x,y in [(25,14),(27,15),(29,16)]:
+            line('t',x,12,x,y)
+            line('g',x,y,x,y)
+        line('t',21,23,19,25,19,28,21,30,23,28,23,26)
+        line('g',20,25,20,28,21,29)
+        line('H',19,17,20,21)
+        for y in range(16,25):
+            line('m',23,y,28,y)
+        line('3983ba',25,24,25,24)
 
-def tieshan(q, state):
-    p, l = q.p, q.l
+        # Keep a clear row between the eyelids and brows.
+        if state in ('work','2'):
+            line('h',23,17,28,18)
+            line('i',24,20,28,20)
+            line('fffdf3',24,21,28,21)
+            line('h',26,21,27,21)
+        elif state=='blocked':
+            line('h',23,17,26,16,28,16)
+            line('i',24,19,28,19)
+            for y in (20,21):
+                line('fffdf3',24,y,28,y)
+                line('h',26,y,26,y)
+            line('i',25,22,27,22)
+        elif state.startswith('idle') or state=='done':
+            line('h',23,17,25,16,28,17)
+            y=19 if state=='done' else 21
+            line('i',24,20,25,y,27,y,28,20)
+        else:
+            line('h',23,16,26,16,28,17)
+            line('i',23,18,24,19,28,19)
+            for y in (20,21):
+                line('fffdf3',24,y,28,y)
+                line('h',25,y,26,y)
+            line('fffdf3',25,20,25,20)
+    if state=='blocked':
+        p('r',29,26,31,26,31,28,29,28,edge='a')
+    elif state=='done':
+        p('r',26,26,34,26,31,29,29,29)
+        l('l',28,27,32,27)
+    elif not state:
+        l('r',26,26,28,27,31,27,33,26)
+        l('r',29,27,31,27)
+        l('a',27,26,32,26)
+        l('h',33,26,34,25)
+    else:
+        l('r',28,27,32,27)
 
-    # Crimson robe over a bare neck.
-    p('a', 0, 48, 0, 40, 15, 33, 32, 33, 47, 40, 48, 48, edge='i')
-    p('s', 16, 31, 31, 31, 29, 40, 22, 42, 17, 38)
-    for right in q.sides():
-        p('c', 0, 48, 1, 39, 14, 34, 22, 47)
-        p('e', 1, 41, 12, 36, 8, 43, 3, 45)
-        l('t', 0, 39, 7, 38, 13, 35)
-        l('g', 1, 40, 7, 39, 12, 36)
-        # Black-and-silver oval shoulder ornament.
-        p('i', 3, 39, 4, 37, 7, 37, 9, 39, 9, 41, 7, 42, 4, 42, edge='t')
-        l('g', 4, 38, 7, 38)
-        l('g', 4, 41, 7, 41)
-        l('t', 5, 39, 6, 40, 7, 39)
-    # Paired cloud scrolls.
-    for right in q.sides():
-        p('i', 24, 41, 20, 40, 17, 42, 16, 45, 19, 48, 24, 48, edge='t')
-        l('g', 17, 44, 19, 42, 21, 42, 22, 44, 21, 45, 20, 45)
-        l('t', 22, 47, 24, 45)
-    # Chunky silver necklace with a centre drop.
-    l('t', 16, 35, 20, 39, 24, 40, 28, 39, 31, 35, width=2)
-    l('g', 17, 35, 20, 38, 24, 39, 28, 38, 31, 35)
-    p('g', 22, 40, 26, 40, 25, 43, 23, 43, edge='t')
-
-    # Coiled topknot and rolled side buns.
-    p('h', 13, 15, 15, 7, 18, 2, 21, 1, 27, 1, 30, 3, 34, 13, edge='i')
-    for right in q.sides():
-        l('H', 16, 8, 19, 4, 22, 2)
-        l('H', 18, 8, 20, 6)
-        p('h', 16, 8, 12, 7, 8, 9, 6, 13, 6, 18, 9, 23, 14, 23, 18, 12, edge='i')
-        l('H', 7, 16, 8, 12, 11, 9, 13, 9)
-        l('H', 8, 18, 9, 20)
-        p('h', 9, 19, 12, 15, 15, 32, 11, 36, 8, 30, edge='i')
-
-    # Face, same placement as bailongma.
-    p('d', 11, 17, 15, 14, 29, 12, 35, 16, 35, 27, 32, 32, 26, 38, 21, 38, 15, 32, 12, 27, edge='i')
-    p('s', 12, 17, 29, 13, 34, 16, 34, 27, 31, 32, 25, 37, 22, 37, 16, 32, 13, 27)
-    p('m', 13, 17, 29, 14, 32, 17, 32, 28, 29, 33, 25, 36, 22, 36, 15, 30)
-    p('l', 14, 18, 24, 15, 28, 16, 22, 19, 21, 28, 16, 29, 14, 26)
-    l('l', 26, 27, 30, 27)
-    l('s', 24, 24, 25, 29, 22, 29)
-    l('l', 22, 28, 23, 25)
-
-    for right in q.sides():
-        p('h', 10, 19, 15, 11, 24, 11, 24, 13, 15, 16, 12, 21,
-          12, 27, 14, 32, 11, 31)
-        l('H', 10, 20, 10, 25, 11, 27)
-
-    for right in q.sides():
-        eye(q, state, 17, 23, 'h')
-        l('h', 13, 20, 16, 19, 20, 20)
-        if not state.startswith('idle') and state != 'done':
-            l('fffdf4', 16, 23, 16, 23)
-    if not state:
-        p('r', 20, 31, 23, 32, 26, 32, 28, 31, 26, 33, 22, 33)
-    mouth(q, state, 32, smile=True)
-
-    # Lotus petals, ruby heart and scalloped pearl fringe.
-    for right in q.sides():
-        p('t', 23, 11, 18, 8, 18, 5, 22, 7)
-        l('g', 18, 5, 20, 6, 21, 8)
-        p('t', 23, 11, 19, 12, 16, 10, 19, 9)
-        l('g', 17, 10, 20, 11)
-        l('t', 11, 16, 15, 12, 19, 13, 23, 11)
-        l('g', 14, 13, 16, 13)
-        l('r', 15, 12, 16, 12)
-        for x, y in ((14, 16), (18, 16), (22, 15)):
-            l('H', x, 13, x, y)
-            l('t', x, y+1, x+1, y+1)
-            l('g', x, y, x+1, y)
-        l('t', 12, 17, 10, 14, 11, 12, 13, 15, 10, 17)
-        l('g', 11, 12, 11, 14)
-        l('g', 9, 16, 10, 17)
-        l('g', 12, 18, 12, 18)
-    p('t', 24, 3, 26, 5, 25, 9, 22, 9, 21, 6)
-    l('g', 24, 3, 22, 5, 22, 7)
-    l('g', 25, 5, 25, 6)
-    p('g', 24, 6, 27, 9, 24, 13, 20, 9)
-    p('r', 24, 7, 26, 9, 24, 11, 22, 9)
-    l('e', 23, 9, 24, 8)
-
-    for right in q.sides():
-        l('g', 11, 26, 11, 26)
-        p('t', 11, 27, 12, 30, 10, 33, 9, 30)
-        l('g', 11, 28, 10, 30, 10, 31)
-
-    # Banana leaf with a short handle and copper midrib.
-    l('i', 14, 39, 19, 44, width=3)
-    l(FAN_RIB, 14, 39, 19, 44)
-    p(FAN_MAIN, 5, 27, 8, 29, 11, 30, 13, 33, 12, 33, 15, 34,
-      17, 38, 16, 42, 12, 43, 8, 41, 6, 38, 7, 37, 5, 37, 4, 33, edge='i')
-    p(FAN_LIGHT, 6, 29, 10, 31, 12, 33, 11, 33, 14, 35, 16, 38, 15, 40)
-    l(FAN_VEIN, 6, 34, 10, 35)
-    l(FAN_VEIN, 8, 38, 13, 39)
-    l(FAN_MAIN, 10, 32, 10, 35)
-    l(FAN_MAIN, 14, 36, 13, 39)
-    l(FAN_RIB, 5, 28, 16, 41)
+    # One half of the enamel fan, mirrored about its gold spine.
+    colors=dict(zip('abcdefghi','33201b ffbf41 05654a 12ad68 13b977 56dd89 ffda68 73e3ff 1555b3'.split()))
+    rows=(
+        '.....aaa','.....bba','.....abb','...aabcb','..abdefg','.abccdeg',
+        '.bcffcdg','.beddefg','.bdccdeg','.bcffcdg','.bfeefcg','.ahidefg',
+        '.abffcdg','..abefcg','..abdefg','..abcdeg','..abfcdg','.abddefg',
+        '.abccdeg','.bcffcdg','.bfeefcg','aeeddefg','accffcdg','affeefcg',
+        'ahiddefg','aiiccdeg','.bcffcdg','.aabdebg','...aabeb','.....abg',
+        '......ab','......ab','......ab','......ab',
+    )
+    for y,row in enumerate(rows,8):
+        for x,key in enumerate(row+row[-2::-1],3):
+            if key!='.':
+                l(colors[key],x,y,x,y)
+    p('s',6,47,6,43,8,41,13,41,13,44,10,47,edge='i')
+    l('l',7,44,8,42,12,42)
+    l('d',9,43,12,43)
+    l('m',9,44,12,44)
+    l('d',9,45,11,45)
 
 
 NEW = {
